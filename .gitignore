@@ -1,0 +1,14 @@
+node_modules/
+dist/
+runs/
+coverage/
+lcov.info
+.scannerwork/
+.env*
+!.env.example
+.omega/
+*.db*
+*.sqlite*
+__pycache__/
+*.py[cod]
+.venv/
