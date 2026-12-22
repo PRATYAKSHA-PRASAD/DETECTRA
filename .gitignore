@@ -12,3 +12,4 @@ lcov.info
 __pycache__/
 *.py[cod]
 .venv/
+/HANDOFF.md
