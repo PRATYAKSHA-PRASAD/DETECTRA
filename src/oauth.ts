@@ -3,6 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ModelProvider } from "@future-agi/omega-core";
+import { trustedExecutable } from "./executables.ts";
 
 export const fixtureDigest =
 	"45653c91ff2c94454ac27e9d5eb673b2ceae0ec4863307d0827a2516ee2d4ae9";
@@ -45,22 +46,26 @@ export function answer(stdout: string): string {
 // Omega CLI owns OAuth and refresh. Do not read its credential store, forward
 // API keys, use the target as cwd, or persist CLI transcripts in the repo.
 function invoke(cwd: string, args: string[], input = "") {
-	const result = spawnSync("omega", args, {
-		cwd,
-		input,
-		encoding: "utf8",
-		timeout: 120000,
-		killSignal: "SIGKILL",
-		maxBuffer: 4 * 1024 * 1024,
-		env: {
-			PATH: process.env.PATH,
-			HOME: process.env.HOME,
-			OMEGA_HOME: process.env.OMEGA_HOME,
-			OMEGA_TELEMETRY: "0",
-			OMEGA_FI_TRACING: "off",
-			OMEGA_NO_UPDATE_CHECK: "1",
+	const result = spawnSync(
+		process.execPath,
+		[trustedExecutable("omega"), ...args],
+		{
+			cwd,
+			input,
+			encoding: "utf8",
+			timeout: 120000,
+			killSignal: "SIGKILL",
+			maxBuffer: 4 * 1024 * 1024,
+			env: {
+				PATH: "/usr/bin:/bin",
+				HOME: process.env.HOME,
+				OMEGA_HOME: process.env.OMEGA_HOME,
+				OMEGA_TELEMETRY: "0",
+				OMEGA_FI_TRACING: "off",
+				OMEGA_NO_UPDATE_CHECK: "1",
+			},
 		},
-	});
+	);
 	if (result.status !== 0) {
 		const detail = `${result.stderr} ${result.stdout}`.toLowerCase();
 		const category = [

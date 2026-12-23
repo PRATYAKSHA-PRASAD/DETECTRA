@@ -1,0 +1,171 @@
+import assert from "node:assert/strict";
+import {
+	existsSync,
+	linkSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	rmSync,
+	statSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, resolve } from "node:path";
+import { type TestContext, test } from "node:test";
+import { trustedExecutable } from "../src/executables.ts";
+import {
+	readRegular,
+	repositoryRoot,
+	runDirectory,
+	runId,
+} from "../src/paths.ts";
+import { discover, snapshot } from "../src/repository.ts";
+import { type Identity, openStore, writeArtifact } from "../src/store.ts";
+
+function sandbox(t: TestContext) {
+	const root = mkdtempSync(join(tmpdir(), "detectra-boundary-"));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	return root;
+}
+const identity: Identity = {
+	mode: "offline",
+	runId: "ok",
+	model: "offline",
+	version: 1,
+	digest: "test",
+};
+
+test("run identity accepts safe ASCII labels and rejects traversal, URI and device aliases before creating files", async (t) => {
+	const root = join(sandbox(t), "new");
+	for (const id of ["A_b-2", "x".repeat(64)]) assert.equal(runId(id), id);
+	for (const id of [
+		"",
+		".",
+		"..",
+		"../escape",
+		"a/b",
+		"a\\b",
+		"/temp",
+		"file:test?mode=memory",
+		":memory:",
+		"a%2fb",
+		"ok\0x",
+		"a\n",
+		"x".repeat(65),
+		"nul",
+		"COM1",
+	]) {
+		await assert.rejects(
+			openStore(root, { ...identity, runId: id }),
+			/Invalid run ID/,
+		);
+	}
+	for (const invalid of ["file:db", "../escape", "db?mode=memory", "db#x"])
+		assert.throws(() => runDirectory(invalid, "offline", "ok", true));
+	assert.throws(() => runDirectory(root, "../bad", "ok", true));
+	assert.ok(!existsSync(root));
+});
+
+test("database and sidecar symlinks or hardlinks cannot redirect SQLite", async (t) => {
+	const root = sandbox(t);
+	const dir = runDirectory(root, "offline", "ok", true);
+	const other = join(dir, "other");
+	writeFileSync(other, "unchanged");
+	for (const name of [
+		"state.sqlite",
+		"state.sqlite-wal",
+		"state.sqlite-shm",
+		"state.sqlite-journal",
+	]) {
+		const path = join(dir, name);
+		for (const link of [symlinkSync, linkSync]) {
+			try {
+				link(other, path);
+			} catch (error) {
+				if (
+					link !== linkSync ||
+					(error as NodeJS.ErrnoException).code !== "EXDEV"
+				)
+					throw error;
+				t.diagnostic(
+					"Filesystem prohibits hard links; symlink assertions still exercised",
+				);
+				break;
+			}
+			await assert.rejects(openStore(root, identity), /Unsafe linked/);
+			rmSync(path);
+		}
+	}
+	const store = await openStore(root, identity);
+	store.close();
+	assert.equal(statSync(join(dir, "state.sqlite")).mode & 0o777, 0o600);
+	assert.equal(readFileSync(other, "utf8"), "unchanged");
+});
+
+test("reject linked ancestors, dangling links and redirected artifacts; never follow predictable temp files", async (t) => {
+	const root = sandbox(t);
+	const outside = sandbox(t);
+	symlinkSync(outside, join(root, "offline"));
+	await assert.rejects(openStore(root, identity), /Unsafe directory/);
+	assert.ok(!existsSync(join(outside, "ok")));
+	const path = join(root, "plan.json");
+	const victim = join(outside, "protected");
+	symlinkSync(victim, path);
+	assert.throws(() => readRegular(path));
+	assert.throws(() => writeArtifact(path, "bad"));
+	rmSync(path);
+	symlinkSync(victim, `${path}.tmp`);
+	writeArtifact(path, "ok");
+	assert.equal(readRegular(path), "ok");
+	assert.ok(!existsSync(victim));
+});
+
+test("source roots require a bounded canonical location; external access is explicit", (t) => {
+	const outside = sandbox(t);
+	const allowed = join(outside, "allowed");
+	const sibling = join(outside, "allowed-other");
+	mkdirSync(allowed);
+	mkdirSync(sibling);
+	symlinkSync(sibling, join(allowed, "link"));
+	const old = process.env.DETECTRA_REPO_ROOT;
+	t.after(() => {
+		if (old === undefined) delete process.env.DETECTRA_REPO_ROOT;
+		else process.env.DETECTRA_REPO_ROOT = old;
+	});
+	process.env.DETECTRA_REPO_ROOT = allowed;
+	assert.equal(
+		repositoryRoot("examples/night_depot"),
+		resolve("examples/night_depot"),
+	);
+	assert.equal(repositoryRoot(allowed), allowed);
+	for (const path of [
+		outside,
+		sibling,
+		join(allowed, "link"),
+		"../",
+		"examples/../src",
+	])
+		assert.throws(() => repositoryRoot(path));
+});
+
+test("PATH cannot substitute the parser or the Omega executable", (t) => {
+	const root = sandbox(t);
+	const old = process.env.PATH;
+	t.after(() => {
+		if (old === undefined) delete process.env.PATH;
+		else process.env.PATH = old;
+	});
+	for (const name of ["python3", "omega", "docker"])
+		writeFileSync(join(root, name), "not a binary", { mode: 0o700 });
+	process.env.PATH = root;
+	assert.ok(isAbsolute(trustedExecutable("python3")));
+	assert.equal(discover(snapshot("examples/night_depot").input).length, 2);
+	for (const name of ["omega", "docker"] as const) {
+		try {
+			assert.ok(!trustedExecutable(name).startsWith(root));
+		} catch (error) {
+			assert.match(String(error), /Missing trusted/);
+		}
+	}
+});

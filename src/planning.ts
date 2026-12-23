@@ -1,4 +1,4 @@
-import type { Target } from "./repository.ts";
+import type { Target } from "./language.ts";
 
 const focuses = [
 	"invalid-range",

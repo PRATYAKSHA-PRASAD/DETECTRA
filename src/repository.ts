@@ -1,15 +1,13 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstatSync, readdirSync, readFileSync } from "node:fs";
+import { lstatSync, readdirSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { trustedExecutable } from "./executables.ts";
+import type { Target } from "./language.ts";
+import { directory as checkedDirectory, readRegular } from "./paths.ts";
 
-export type Target = {
-	id: string;
-	argument: string;
-	contract: string;
-	examples: { input: number; expected: number | "ValueError" }[];
-};
+export type { Target } from "./language.ts";
 
 const ignored = new Set([
 	"node_modules",
@@ -23,7 +21,7 @@ const ignored = new Set([
 // The snapshot is used for both hashing and parsing, so edits can't change the
 // input between those two operations. Source text stays out of agent prompts.
 export function snapshot(directory: string) {
-	const root = resolve(directory);
+	const root = checkedDirectory(resolve(directory));
 	if (!lstatSync(root).isDirectory())
 		throw new Error("Expected a repository directory, not a link");
 	const files: { path: string; source: string }[] = [];
@@ -43,7 +41,7 @@ export function snapshot(directory: string) {
 				throw new Error("Python snapshot exceeds 1 MiB or 100 files");
 			files.push({
 				path: relative(root, path),
-				source: readFileSync(path, "utf8"),
+				source: readRegular(path),
 			});
 		}
 	}
@@ -55,11 +53,11 @@ export function snapshot(directory: string) {
 
 export function discover(input: string): Target[] {
 	const script = fileURLToPath(new URL("./discover.py", import.meta.url));
-	const result = spawnSync("python3", ["-I", "-S", script], {
+	const result = spawnSync(trustedExecutable("python3"), ["-I", "-S", script], {
 		input,
 		encoding: "utf8",
 		timeout: 5000,
-		env: { PATH: process.env.PATH },
+		env: { PATH: "/usr/bin:/bin" },
 	});
 	if (result.status !== 0)
 		throw new Error(

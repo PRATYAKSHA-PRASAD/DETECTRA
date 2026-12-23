@@ -4,9 +4,11 @@ import type {
 	ModelProvider,
 } from "@future-agi/omega-core";
 import { crew, provider } from "./agents.ts";
+import type { LanguageAdapter } from "./language.ts";
 import { fixtureDigest, subscription } from "./oauth.ts";
+import { runId as validateId } from "./paths.ts";
 import type { Plan } from "./planning.ts";
-import { snapshot } from "./repository.ts";
+import { python } from "./python.ts";
 import { type Identity, openStore, writeArtifact } from "./store.ts";
 
 export type RunOptions = {
@@ -14,6 +16,7 @@ export type RunOptions = {
 	runId: string;
 	root: string;
 	localModel?: string;
+	adapter?: LanguageAdapter;
 	live?: boolean;
 };
 
@@ -45,10 +48,13 @@ function publish(dir: string, identity: Identity, content: unknown) {
 
 export async function run(options: RunOptions, model?: ModelProvider) {
 	const { repo, root, runId, localModel } = options;
-	if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$/.test(runId))
-		throw new Error("Invalid run ID");
-	const { digest, input, count } = snapshot(repo);
-	if (options.live && (localModel || model || digest !== fixtureDigest))
+	validateId(runId);
+	const adapter = options.adapter ?? python;
+	const { digest, input, count } = adapter.snapshot(repo);
+	if (
+		options.live &&
+		(adapter !== python || localModel || model || digest !== fixtureDigest)
+	)
 		throw new Error("Live mode requires original Night Depot");
 	const mode = options.live ? "live" : localModel ? "local" : "offline";
 	const selected = options.live
@@ -61,9 +67,8 @@ export async function run(options: RunOptions, model?: ModelProvider) {
 		model: localModel ?? selected.id,
 		version: 1,
 	};
-	const dir = join(root, mode, runId);
-	const store = await openStore(dir, identity);
-	const { checkpoint, log } = store;
+	const store = await openStore(root, identity);
+	const { dir, checkpoint, log } = store;
 	try {
 		if (checkpoint?.completedNodeIds.includes("plan")) {
 			const result = publish(dir, identity, output(checkpoint));
@@ -81,42 +86,47 @@ export async function run(options: RunOptions, model?: ModelProvider) {
 					}
 				: {
 						event: "started",
-						summary: `Inspecting ${count} Python files (${mode})`,
+						summary: `Inspecting ${count} ${adapter.language} files (${mode})`,
 					},
 		);
-		const { runner, workflow } = crew(input, selected, async (event) => {
-			const {
-				kind,
-				nodeId,
-				workflowRunId: omegaRunId,
-				checkpoint: saved,
-			} = event;
-			if (kind === "workflow.step.started" && nodeId) {
-				await log({
-					event: "task.started",
-					node: nodeId,
-					omegaRunId,
-					summary: `Started ${nodeId}`,
-				});
-			}
-			// Failed snapshots must not replace the last successful boundary.
-			if (
-				kind === "workflow.checkpointed" &&
-				saved?.phase === "after_superstep"
-			) {
-				const node = saved.completedNodeIds.at(-1);
-				if (!node) throw new Error("Missing task ID");
-				await log(
-					{
-						event: "task.completed",
-						node,
+		const { runner, workflow } = crew(
+			input,
+			selected,
+			async (event) => {
+				const {
+					kind,
+					nodeId,
+					workflowRunId: omegaRunId,
+					checkpoint: saved,
+				} = event;
+				if (kind === "workflow.step.started" && nodeId) {
+					await log({
+						event: "task.started",
+						node: nodeId,
 						omegaRunId,
-						summary: `Saved ${node}; next: ${saved.nextNodeIds.join(", ") || "done"}`,
-					},
-					saved,
-				);
-			}
-		});
+						summary: `Started ${nodeId}`,
+					});
+				}
+				// Failed snapshots must not replace the last successful boundary.
+				if (
+					kind === "workflow.checkpointed" &&
+					saved?.phase === "after_superstep"
+				) {
+					const node = saved.completedNodeIds.at(-1);
+					if (!node) throw new Error("Missing task ID");
+					await log(
+						{
+							event: "task.completed",
+							node,
+							omegaRunId,
+							summary: `Saved ${node}; next: ${saved.nextNodeIds.join(", ") || "done"}`,
+						},
+						saved,
+					);
+				}
+			},
+			adapter,
+		);
 		const args = { input: { digest } };
 		const result = checkpoint
 			? await runner.resume(workflow, args, { checkpoint })

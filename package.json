@@ -9,6 +9,9 @@
 	},
 	"scripts": {
 		"demo": "node src/cli.ts",
+		"hunt": "node src/hunt.ts",
+		"shift": "node src/shift.ts",
+		"verify:run": "node src/verify.ts",
 		"typecheck": "tsc --noEmit",
 		"lint": "biome check src tests package.json tsconfig.json",
 		"format": "biome check --write src tests package.json tsconfig.json",

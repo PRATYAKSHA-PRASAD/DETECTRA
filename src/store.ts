@@ -1,17 +1,22 @@
-import { mkdirSync, renameSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { randomUUID } from "node:crypto";
+import { renameSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
 import { SqliteVectorMemoryStore } from "@future-agi/omega-memory";
+import { databaseFile, directory, regular, runDirectory } from "./paths.ts";
 
 export function writeArtifact(path: string, text: string) {
-	writeFileSync(`${path}.tmp`, text, { mode: 0o600, flush: true });
-	renameSync(`${path}.tmp`, path);
+	directory(dirname(path));
+	regular(path);
+	const temp = `${path}.${randomUUID()}.tmp`;
+	writeFileSync(temp, text, { flag: "wx", mode: 0o600, flush: true });
+	renameSync(temp, path);
 }
 
 export type Identity = {
 	runId: string;
-	mode: "offline" | "local" | "live";
+	mode: "offline" | "local" | "live" | "docker" | "simulation";
 	digest: string;
 	model: string;
 	version: number;
@@ -24,9 +29,9 @@ type Entry = {
 	omegaRunId?: string;
 };
 
-export async function openStore(dir: string, identity: Identity) {
-	mkdirSync(dir, { recursive: true, mode: 0o700 });
-	const path = join(dir, "state.sqlite");
+export async function openStore(root: string, identity: Identity) {
+	const dir = runDirectory(root, identity.mode, identity.runId, true);
+	const path = databaseFile(dir);
 	const db = new DatabaseSync(path);
 	try {
 		// One file per run. SQLite holds this lock across commits and the OS
@@ -86,7 +91,7 @@ export async function openStore(dir: string, identity: Identity) {
 			const lines = db.prepare("SELECT line FROM events ORDER BY seq").all();
 			writeArtifact(logPath, `${lines.map((row) => row.line).join("\n")}\n`);
 		}
-		return { checkpoint, log, close: () => db.close() };
+		return { dir, checkpoint, log, db, close: () => db.close() };
 	} catch (error) {
 		db.close();
 		throw error;

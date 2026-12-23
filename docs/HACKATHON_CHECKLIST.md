@@ -13,7 +13,9 @@
 ## Outstanding before submission
 
 - [ ] Each member registered, one team per person, at most four members. Confirm all work and the Sonar project were created in the event window. Use only authorized personal/sample code, never employer data or secrets.
-- [ ] Review staged files and history for secrets, confirm public repository and license on GitHub after separately authorized publication.
+- [x] Initial `main` publication reported by the team (`72dcb31`, `05348b1`).
+- [ ] Review history and evidence for secrets. Confirm public visibility, license and eventual Phase 2 revision on GitHub.
+- [ ] Rerun the Docker and supervised checks in [operations](OPERATIONS.md) after changes. Preserve genuine inference evidence separately from deterministic processing.
 - [ ] Run analysis on `main` and save the real SonarQube Cloud event quality gate result. Do not change the gate. Check the submission requirements for evidence links.
 - [ ] Prepare useful sustained work, then obtain authorization for **six consecutive unattended hours** during the event. No idle padding, simulated time or fabricated results. Answering a question counts as intervention. Start well before December 23 at 5:59 PM IST to leave time for verification and submission.
 - [ ] Preserve original timestamped execution logs, genuine development evidence and a clear morning report separating confirmed defects from uncertain results. Review all artifacts for private data.

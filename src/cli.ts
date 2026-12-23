@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from "node:util";
+import { repositoryRoot, runId } from "./paths.ts";
 import { run } from "./workflow.ts";
 
 const usage =
@@ -33,8 +34,8 @@ async function main() {
 		`Detectra · ${values.live ? "Omega OpenAI OAuth" : model ? "local model" : "offline deterministic provider (not AI evidence)"}`,
 	);
 	const result = await run({
-		repo: values.repo,
-		runId: values.id,
+		repo: repositoryRoot(values.repo),
+		runId: runId(values.id),
 		root: "runs",
 		live: values.live,
 		...(model ? { localModel: model } : {}),
