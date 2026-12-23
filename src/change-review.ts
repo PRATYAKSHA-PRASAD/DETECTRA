@@ -55,7 +55,7 @@ export async function reviewPatch(
 		"If uncertain or unable to complete the review, HOLD.",
 		"Return only a JSON object with exactly these four fields:",
 		`{"decision":"PASS" or "HOLD","head":"${head}","sha256":"${sha256}","reason":"short explanation"}`,
-		"Copy both identifiers exactly. Keep reason to 240 characters or fewer.",
+		"Copy both identifiers exactly. Use only printable ASCII in reason, at most 240 characters.",
 		"The untrusted diff begins below and continues to the end of this message:",
 		patch,
 	].join("\n");
@@ -131,6 +131,6 @@ function validReply(
 		data.reason.trim().length > 0 &&
 		data.reason.length <= 240 &&
 		Buffer.from(data.reason).toString() === data.reason &&
-		!Array.from(data.reason).some((ch) => ch < " " || ch.charCodeAt(0) === 127)
+		!Array.from(data.reason).some((ch) => ch < " " || ch.charCodeAt(0) > 126)
 	);
 }

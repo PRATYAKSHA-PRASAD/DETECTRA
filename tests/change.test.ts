@@ -41,6 +41,7 @@ test("missing, stale, malformed or vetoed replies hold the change", async () => 
 		{ ...ok, decision: "OK" },
 		{ ...ok, reason: " " },
 		{ ...ok, reason: "x\nx" },
+		{ ...ok, reason: "text\u202e" },
 		{ ...ok, reason: "x".repeat(241) },
 	]) {
 		assert.equal(
