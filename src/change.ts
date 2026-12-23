@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { reviewPatch } from "./change-review.ts";
+import { reviewPatch, visiblePatch } from "./change-review.ts";
 import { step } from "./omega-step.ts";
 import { askTirion } from "./review-candidate.ts";
 
@@ -114,7 +114,7 @@ export function snapshot(read = git) {
 		head,
 		"--",
 	);
-	return { base, head, patch };
+	return { base, head, patch: visiblePatch(patch) };
 }
 
 export async function reviewChange(capture = snapshot, ask = askTirion) {

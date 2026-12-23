@@ -1,6 +1,16 @@
 import { Buffer } from "node:buffer";
 import { createHash } from "node:crypto";
 
+export function visiblePatch(text: string) {
+	if (
+		/[\p{Cf}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}]/u.test(text) ||
+		/\p{Cc}/u.test(text.replace(/[\t\n]/g, ""))
+	) {
+		throw Error("Hidden patch characters");
+	}
+	return text;
+}
+
 export async function reviewPatch(
 	patch: string,
 	head: string,
@@ -45,6 +55,7 @@ export async function reviewPatch(
 	) {
 		throw new Error("Expected a nonempty unified Git patch");
 	}
+	visiblePatch(patch);
 	const sha256 = createHash("sha256").update(patch, "utf8").digest("hex");
 
 	const prompt = [

@@ -185,3 +185,41 @@ test("Git decoding preserves leading BOM and rejects invalid UTF-8", () => {
 	assert.equal(supportedPath(decodeGit(Buffer.from(path))), false);
 	assert.throws(() => decodeGit(Uint8Array.of(255)));
 });
+
+test("preview and model both refuse hidden formatting", async () => {
+	for (const control of [
+		"\u202e",
+		"\u2066",
+		"\u200b",
+		"\u001b",
+		"\r",
+		"\u2028",
+	]) {
+		const unsafe = patch + control;
+		let called = false;
+		await assert.rejects(
+			reviewPatch(unsafe, head, async () => {
+				called = true;
+				return "";
+			}),
+			/Hidden patch characters/,
+		);
+		assert.equal(called, false);
+		let i = 0;
+		const replies = [
+			"\n",
+			"",
+			base,
+			base,
+			head,
+			base,
+			"src/change.ts\0",
+			":100644 100644 abc def M\tsrc/change.ts\n",
+			unsafe,
+		];
+		assert.throws(
+			() => snapshot(() => replies[i++] ?? ""),
+			/Hidden patch characters/,
+		);
+	}
+});
