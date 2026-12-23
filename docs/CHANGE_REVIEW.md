@@ -7,17 +7,18 @@ The nightly benchmark ends with a report. The [bounded repair experiment](REVIEW
 Use a dedicated trusted Linux clone of main with Node 22.18+, dependencies from the trusted lockfile and an authenticated Tirion CLI. Fetch the pull request as Git data only. Never check out its branch, run its scripts or install its dependencies in the trusted clone. Inspect the diff for private data first. Tirion receives the full text diff. Replace 1 with the pull request number.
 
 ```bash
-git fetch origin main
-git merge --ff-only origin/main
-git fetch origin +refs/pull/1/head:refs/detectra/review
-# Preview the exact patch locally using the same trusted snapshot function.
-node --input-type=module -e 'import {snapshot} from "./src/change.ts"; process.stdout.write(JSON.stringify(snapshot()))'
-# Stop unless the entire JSON-escaped diff is public and safe to transmit.
-# Keep both refs, configuration and checkout unchanged during review.
-node src/change.ts
+git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+git merge --ff-only refs/remotes/origin/main
+git fetch --no-tags origin +refs/pull/1/head:refs/detectra/review
 ```
 
-Use the root of the trusted main checkout. To avoid stale data, verify the base and head again on GitHub before reporting any result. The initial rollout requires a separately inspected bootstrap copy of the reviewer because earlier main lacks this command. Changes to the reviewer after rollout are always reviewed by the version already on main.
+Check that both refs match the full base and head IDs shown by GitHub. Run each command individually and stop on any error. Keep the checkout, refs, dependencies and Git configuration unchanged throughout review. Inspect the exact JSON-escaped patch locally with the same trusted snapshot function.
+
+```bash
+node --input-type=module -e 'import {snapshot} from "./src/change.ts"; process.stdout.write(JSON.stringify(snapshot()))'
+```
+
+Only after confirming the entire diff is public and safe to transmit, run `node src/change.ts` from this same trusted main checkout. Verify the base and head again on GitHub before reporting any result. The initial rollout uses a separately inspected bootstrap copy of the reviewer because earlier main lacks this command. Changes to the reviewer after rollout are reviewed by the version already on main.
 
 ## What is checked
 
