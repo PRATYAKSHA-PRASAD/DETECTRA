@@ -10,13 +10,13 @@ The Sleepless Semicolon · [Night Shift 2026](https://www.wemakedevs.org/hackath
 | --- | --- | --- |
 | 0:00–0:30 | [Morning brief](docs/night-01/README.md) | Three orders, expected and actual charges or quantities, and a regression test for each defect. |
 | 0:30–1:00 | [timeline.csv](docs/night-01/timeline.csv) | Find `19:58:13.070` UTC. Investigator picks up Challenger’s batch 17 ms later. |
-| 1:00–1:30 | [Demo video](#demo-video) · [Docker recovery log](docs/demo-01/events.jsonl) | Jump to 0:58 in the video. Twelve tasks survived the interruption. All 37 completions were unique. |
+| 1:00–1:30 | [Interactive report](https://pratyaksha-prasad.github.io/DETECTRA/) · [Docker recovery log](docs/demo-01/events.jsonl) | Twelve tasks survived the interruption. All 37 completions were unique. |
 | 1:30–2:00 | [SonarCloud dashboard](https://sonarcloud.io/dashboard?id=PRATYAKSHA-PRASAD_DETECTRA) · [Fix history](#how-the-work-was-checked) | Compare the live gate with the revision that cleared the nine findings. |
 
-### Demo video
+### Interactive morning report
 
-[Video link pending publication] · The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
-<!-- Replace the placeholder above with the public recording URL. -->
+[Watch the captioned walkthrough](https://pratyaksha-prasad.github.io/DETECTRA/#demo) · [Explore the report and replay the recovery log](https://pratyaksha-prasad.github.io/DETECTRA/). The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
+
 
 ## What a team gets
 
@@ -46,6 +46,10 @@ In the [follow-up](docs/REVIEW.md), Tirion chooses between two pre-written corre
 
 The [planning fixture](examples/night_depot) contains two functions and twelve documented expectations. Six parcels require one crate and seven require two. When a proposed input has no documented answer, Architect records `expected: null` and `oracle: "needs-review"`. This command stops after planning. The [Docker benchmark](#docker-benchmark) runs separately.
 
+## Pull request review
+
+[Follow a code change](docs/CHANGE_REVIEW.md) from an Omega worker to Tirion. A separate GitHub status records the decision for that exact commit. GitHub runs the test suite and SonarCloud checks the pull request. This workflow is separate from the overnight run and the later review of the repaired copy.
+
 ## How the work was checked
 
 SonarQube Cloud marked all nine findings **closed as fixed**. The [analysis for 10b2ac8](https://sonarcloud.io/api/qualitygates/project_status?analysisId=364ce169-7d67-4bf4-8efb-08b3aa1b2d3f) passed on 23 December 2026 with **A for security on new code**. The [published revision](https://github.com/PRATYAKSHA-PRASAD/DETECTRA/commit/10b2ac8bb87a57addb2cd54b1634fc4735bc26a3) includes the recovery worker fix. Later revisions need their own analysis.
@@ -66,7 +70,7 @@ Git credits **Pratyaksha Prasad** as author of all three fix commits. Tirion was
 
 ## Quick start
 
-From the project root on Linux/WSL, use Node 22.18+ (tested on 22.24.0), npm and a trusted system Python 3.8–3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
+From the project root on Linux/WSL, use Node 22.24.0, npm and a trusted system Python 3.8–3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
 
 ```bash
 npm ci --ignore-scripts
@@ -138,7 +142,7 @@ The recovery test kills a real child process with `SIGKILL` while its offline pl
 
 ## SonarQube Cloud and development
 
-**Tool disclosure.** Tirion was the primary implementation agent. ChatGPT assisted with design and troubleshooting. Codex assisted with recovery, implementation, verification, documentation and the final video pass. Claude reviewed the design and edited the demo video. The video uses synthetic narration. Omega orchestrates the agents.
+**Tool disclosure.** Tirion was the primary implementation agent. ChatGPT assisted with design and troubleshooting. Codex assisted with recovery, implementation, verification, documentation and the final video pass. Claude reviewed the design and edited an earlier demo. Codex prepared the dashboard and the new cut with synthetic narration. Omega orchestrates the agents.
 
 [SonarScanner CLI](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-cli) reads `sonar-project.properties` and `lcov.info`. From an authorized checkout, provide `SONAR_TOKEN` through a secret store, run `npm run coverage`, then `sonar-scanner` **only when authorized to upload analysis**. The scanner waits for the existing quality gate. Configuration is not a passing gate. Do not alter the event gate or commit tokens.
 

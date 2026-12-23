@@ -67,6 +67,13 @@ export async function askTirion(text: string) {
 			text,
 			"--prompt-permission-mode",
 			"fail-on-ask",
+			"--deny-tool",
+			"*",
+			"--no-subagents",
+			"--no-memory-auto-save",
+			"--shell-sandbox",
+			"required",
+			"--ephemeral",
 			"--quiet",
 		],
 		{
