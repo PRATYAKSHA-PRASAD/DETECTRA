@@ -77,7 +77,7 @@ function timeline(csv){
  if(!i)sel.value='cartons_faulty · 0';sel.disabled=!p.batches.length;trace()
  }
  parts.forEach((p,i)=>{
- let b=document.createElement('button');b.style.height=100*p.count/max+'%';b.title=clock(first+i*step)+' IST · '+p.count+' completions';b.setAttribute('aria-label',b.title);b.onclick=()=>select(i);
+ let b=document.createElement('button');b.style.minHeight="10px";b.style.height=100*p.count/max+'%';b.title=clock(first+i*step)+' IST · '+p.count+' completions';b.setAttribute('aria-label',b.title);b.onclick=()=>select(i);
  b.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();select(Math.min(parts.length-1,Math.max(0,i+(e.key==='ArrowLeft'?-1:1))));$('bars').children[current].focus()}};$('bars').append(b)
  });$('prev').onclick=()=>select(current-1);$('next').onclick=()=>select(current+1);select(0)
 }
@@ -99,11 +99,114 @@ function recovery(body){
 }
 get('timeline.csv').then(timeline).catch(()=>{$('count').textContent='Log unavailable · open CSV'});
 get('events.jsonl').then(recovery).catch(()=>{$('phase').textContent='Log unavailable';$('replay').disabled=true});
-get('validation.json').then(s=>{const a=JSON.parse(s).verification.checks;checks=a;neighbour(items[[...$('tabs').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')][6]);$('nine').textContent=a.filter(x=>x.verdict==='correct').length+' of '+a.length+' checks passed'}).catch(()=>{});
+get('validation.json').then(s=>{const a=JSON.parse(s).verification.checks;checks=a;neighbour(items[[...$('tabs').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')][6]);$('nine').textContent=a.filter(x=>x.verdict==='correct').length+' of '+a.length+' checks passed'}).catch(()=>{$('nine').textContent='Verification unavailable';});
 const dialog=document.querySelector('dialog'),v=document.querySelector('video');
 $('watch').onclick=()=>{dialog.showModal();v.play().catch(()=>{})};$('close').onclick=()=>dialog.close();dialog.onclose=()=>v.pause();
-if(location.hash==='#demo' && $('watch').style.display!=='none')dialog.showModal();
+
 const chapters=[[0,'Intro'],[22,'Tirion'],[31,'Agents'],[58,'Overnight'],[81,'Dashboard'],[103,'Restart'],[128,'Security'],[138,'Review']];
-for(let [t,label] of chapters){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{v.currentTime=t;v.play()};$('chapters').append(b)}
+for(let [t,label] of chapters){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const seek=()=>{v.currentTime=t;v.play().catch(()=>{})};if(v.readyState)seek();else{v.addEventListener('loadedmetadata',seek,{once:true});v.load()}};$('chapters').append(b)}
 v.ontimeupdate=()=>[...$('chapters').children].forEach((b,i)=>b.classList.toggle('on',v.currentTime>=chapters[i][0]&&v.currentTime<(chapters[i+1]?.[0]??Infinity)));
+
+
+function route(){
+ const hash=location.hash, project=hash==='#project';
+ $('project').hidden=!project;
+ $('home').hidden=project;
+ $('report').hidden=project;
+ if(hash==='#demo'&&!dialog.open)dialog.showModal();
+ if(hash!=='#demo'&&dialog.open)dialog.close();
+ if(project||hash==='#home'||!hash)window.scrollTo({top:0,behavior:'instant'});
+ else if(hash!=='#demo')requestAnimationFrame(()=>document.getElementById(hash.slice(1))?.scrollIntoView({behavior:'instant'}));
+ if(!project)draw();
+}
+window.addEventListener('hashchange',route);
+$('playTop').onclick=()=>$('watch').click();
+dialog.addEventListener('close',()=>{if(location.hash==='#demo')history.replaceState(null,'',location.pathname+location.search)});
+route();
+[...$('prices').children].forEach((button,i)=>button.onclick=()=>{
+ [...$('prices').children].forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('should').textContent=['$49.99','$45.00','$45.01'][i];
+ $('paid').textContent=['$49.99','$50.00','$45.01'][i];
+ $('delta').textContent=i===1?'$5.00 too much · discount missed':i===0?'Correct · below the threshold':'Correct · discount applied';
+ $('delta').classList.toggle('match',i!==1)
+});
+function clearDraft(){
+ $('ready').hidden=true;$('empty').hidden=false;$('err').textContent='';
+ $('send').removeAttribute('href');$('draft').textContent='';
+}
+const form=$('request');
+form.oninput=clearDraft;form.onreset=clearDraft;
+$('sample').onclick=()=>{
+ clearDraft();
+ $('url').value='https://github.com/PRATYAKSHA-PRASAD/DETECTRA';
+ $('fn').value='checkout_faulty';$('edge').value='5000';$('expected').value='4500';
+ $('rule').value='Apply 10% off starting at 5000 cents. Round the discount down to whole cents.';
+};
+form.onsubmit=e=>{
+ e.preventDefault();clearDraft();
+ const repo=$('url').value.trim().replace(/\/$/,'').replace(/\.git$/,'');
+ const name=$('fn').value,rule=$('rule').value.trim(),n=$('edge').valueAsNumber,v=$('expected').valueAsNumber;
+ if(repo&&!/^https:\/\/github\.com\/[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?\/[a-z0-9_-][a-z0-9._-]{0,99}$/i.test(repo)){
+ $('err').textContent='Enter a GitHub repository URL with just an owner and a repository name.';$('url').focus();return}
+ if(rule.length<5||/[<>@\x60]|https?:|www\.|[\u202a-\u202e\u2066-\u2069]/i.test(rule)){
+ $('err').textContent='Describe the rule in plain text without links, tags, mentions or code formatting.';$('rule').focus();return}
+ if(('False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield').split(' ').includes(name)){
+ $('err').textContent='Use a Python function name instead of a reserved word.';return}
+ const body=['Project review request',repo||'Private local plan','','Rule supplied by the requester',rule.replace(/\s+/g,' '),'','Proposed regression test','    assert '+name+'('+n+') == '+v,'','Also check '+(n-1)+' and '+(n+1)+'. Confirm the expected results for both.','No code was executed.'].join('\n');
+ const link=new URL('https://github.com/PRATYAKSHA-PRASAD/DETECTRA/issues/new');
+ link.searchParams.set('title','Project review · '+repo.split('/').slice(-2).join('/')+' · '+name);
+ link.searchParams.set('body',body);
+ $('draft').textContent=body;
+ $('send').hidden=!repo;$('send').previousElementSibling.textContent=repo?'Opening the draft sends this text to GitHub. Sign in and choose Create there to publish your request. No job starts automatically.':'Download your private plan here. To request a public review, add the repository URL above and preview again.';if(repo)$('send').href=link.href;$('empty').hidden=true;$('ready').hidden=false;
+ $('preview').focus({preventScroll:true});if(innerWidth<800)$('preview').scrollIntoView({block:'start'});
+};
+$('save').onclick=()=>{
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('draft').textContent],{type:'text/plain;charset=utf-8'}));a.download='detectra-plan.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+};
+
+let revision=0;
+const upload=$('source'),choose=$('exampleList'),statusLine=$('importStatus');
+function resetImport(){
+ revision++;choose.replaceChildren();choose.hidden=true;statusLine.textContent='';upload.value='';
+}
+form.addEventListener('reset',resetImport);
+$('sample').addEventListener('click',resetImport);
+upload.onchange=async()=>{
+ const file=upload.files[0],seq=++revision;
+ clearDraft();choose.replaceChildren();choose.hidden=true;statusLine.textContent='';
+ for(const k of ['fn','edge','expected','rule'])$(k).value='';
+ if(!file)return;
+ try{
+ if(!/\.py$/i.test(file.name)||!file.size||file.size>1048576)throw Error('Choose a non-empty .py file of up to 1 MiB.');
+ const raw=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+ if(seq!==revision)return;
+ if(raw.includes('\0'))throw Error('Choose plain UTF-8 Python text.');
+ const rows=raw.replace(/\r\n?/g,'\n').split('\n'),cases=[];
+ for(let i=0;i<rows.length&&cases.length<100;i++){
+ const m=/^def\s+([A-Za-z][A-Za-z0-9_]{0,59})\s*\(\s*\w+\s*:\s*int\s*\)\s*->\s*int\s*:\s*(?:#.*)?$/.exec(rows[i]);
+ if(!m)continue;
+ let j=i+1;
+ while(j<rows.length&&!rows[j].trim())j++;
+ const quote=/^\s+("""|''')/.exec(rows[j]||'')?.[1];if(!quote)continue;
+ const lines=[];
+ for(;j<rows.length;j++){
+ let row=rows[j].trim();if(!lines.length)row=row.slice(3);
+ const end=row.indexOf(quote);
+ lines.push(end<0?row:row.slice(0,end));if(end>=0)break;
+ }
+ for(const line of lines){
+ const example=/^\s*(-?\d{1,9})\s*(?:->|→)\s*(-?\d{1,9})\s*$/.exec(line);
+ if(example&&cases.length<100)cases.push([m[1],example[1],example[2]]);
+ }
+ }
+ if(!cases.length)throw Error('No supported examples found. Use a function like the one below with a line such as 6 -> 1 in its docstring, or fill in the fields manually.');
+ choose.replaceChildren(...cases.map(([fn,x,y],i)=>new Option(fn+'('+x+') → '+y,i)));
+ choose.hidden=false;
+ choose.onchange=()=>{
+ clearDraft();const [fn,x,y]=cases[choose.selectedIndex];
+ $('fn').value=fn;$('edge').value=x;$('expected').value=y;$('rule').value='For input '+x+', '+fn+' should return '+y+'.';
+ };
+ choose.onchange();statusLine.textContent='Found '+cases.length+' documented example'+(cases.length===1?'':'s')+'. Check the fields below. Only the preview text can go to GitHub.';
+ }catch(e){if(seq===revision){statusLine.textContent=e instanceof TypeError?'Cannot read this file. Choose UTF-8 Python text.':e.message;upload.value=''}}
+};
 

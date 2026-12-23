@@ -1,226 +1,221 @@
 1
-00:00:00,350 --> 00:00:04,240
-Hi, I'm Pratyaksha Prasad from The
-Sleepless Semicolon.
-
-2
-00:00:04,250 --> 00:00:05,990
+00:00:02,650 --> 00:00:04,950
 Welcome to Detectra.
 
-3
+2
 00:00:06,000 --> 00:00:10,390
 Imagine a shop offers 10% off when you
 spend $50.
 
-4
+3
 00:00:10,400 --> 00:00:13,990
 What happens if you spend exactly $50?
 
-5
+4
 00:00:14,000 --> 00:00:16,190
 You should pay $45.
 
-6
+5
 00:00:16,200 --> 00:00:18,540
 But this checkout charges $50.
 
-7
+6
 00:00:18,550 --> 00:00:21,990
 Detectra finds mistakes like that while
 you sleep.
 
-8
+7
 00:00:22,000 --> 00:00:26,640
 This is Tirion, the coding assistant I
 used to build Detectra.
 
-9
+8
 00:00:26,650 --> 00:00:30,990
 Here it's working on how to save progress
 if the program stops.
 
-10
+9
 00:00:31,000 --> 00:00:34,690
 Here's how it works. Omega connects four
 agents.
 
-11
+10
 00:00:34,700 --> 00:00:36,590
 Scout reads the rules.
 
-12
+11
 00:00:36,600 --> 00:00:39,990
 Architect asks which values might trip us
 up.
 
-13
+12
 00:00:40,000 --> 00:00:42,990
 For the discount, we'd try just below $50,
 
-14
+13
 00:00:43,000 --> 00:00:45,740
 exactly $50, and just above.
 
-15
+14
 00:00:45,750 --> 00:00:48,990
 Challenger puts those examples into a
 test.
 
-16
+15
 00:00:49,000 --> 00:00:51,990
 Investigator runs the code inside Docker,
 
-17
+16
 00:00:52,000 --> 00:00:54,990
 compares each answer with a separate
 calculation,
 
-18
+17
 00:00:55,000 --> 00:00:57,990
 and saves a small test for each bug.
 
-19
+18
 00:00:58,000 --> 00:01:00,840
 A database remembers what's finished.
 
-20
+19
 00:01:00,850 --> 00:01:04,490
 Here's the overnight run, testing a fixed
 Python example
 
-21
+20
 00:01:04,500 --> 00:01:06,990
 with three bugs put there on purpose.
 
-22
+21
 00:01:07,000 --> 00:01:10,090
 The agents followed fixed rules overnight.
 
-23
+22
 00:01:10,100 --> 00:01:13,490
 Watch the handoff. Challenger saves 27
 inputs.
 
-24
+23
 00:01:13,500 --> 00:01:16,990
 Investigator picks them up 17 milliseconds
 later.
 
-25
+24
 00:01:17,000 --> 00:01:20,840
 Six hours later, we've checked over 39,000
 examples.
 
-26
+25
 00:01:20,850 --> 00:01:24,990
 Here's our website, with the results from
 that run.
 
-27
+26
 00:01:25,000 --> 00:01:29,290
 See how one packing mistake shows up 584
 times?
 
-28
+27
 00:01:29,300 --> 00:01:31,690
 Twelve items fit in one box.
 
-29
+28
 00:01:31,700 --> 00:01:33,990
 The code orders two.
 
-30
+29
 00:01:34,000 --> 00:01:36,740
 Postage is too high at 500 grams.
 
-31
+30
 00:01:36,750 --> 00:01:40,290
 And the missing discount only shows up
 once.
 
-32
+31
 00:01:40,300 --> 00:01:42,990
 Click checkout to see the exact test.
 
-33
+32
 00:01:43,000 --> 00:01:46,190
 But what if the program stops halfway
 through?
 
-34
+33
 00:01:46,200 --> 00:01:48,690
 Here's a separate run in Docker.
 
-35
+34
 00:01:48,700 --> 00:01:50,990
 Eight tasks are already saved.
 
-36
+35
 00:01:51,000 --> 00:01:53,240
 Now I stop the process.
 
-37
+36
 00:01:53,250 --> 00:01:56,490
 By this point, 12 tasks have finished.
 
-38
+37
 00:01:56,500 --> 00:01:59,990
 I start it again with the same command.
 
-39
+38
 00:02:00,000 --> 00:02:02,390
 It picks up the unfinished task.
 
-40
+39
 00:02:02,400 --> 00:02:04,990
 The log shows 37 tasks completed,
 
-41
+40
 00:02:05,000 --> 00:02:07,990
 with no finished task counted twice.
 
-42
+41
 00:02:08,000 --> 00:02:10,790
 SonarQube found a security risk.
 
-43
+42
 00:02:10,800 --> 00:02:14,690
 The recovery tests let someone choose
 where to write files.
 
-44
+43
 00:02:14,700 --> 00:02:17,990
 Tirion removed that option from both
 workers.
 
-45
+44
 00:02:18,000 --> 00:02:21,790
 After the run, a developer starts a
 separate review.
 
-46
+45
 00:02:21,800 --> 00:02:26,990
 Omega asks Tirion to choose between two
 prepared fixes for each bug.
 
-47
+46
 00:02:27,000 --> 00:02:30,190
 We test a copy. All nine checks pass.
 
-48
+47
 00:02:30,200 --> 00:02:34,990
 Gatekeeper confirms that SonarQube passed
 the very same version.
 
-49
+48
 00:02:35,000 --> 00:02:38,540
 You wake up with the problem, a test to
 prove it,
 
-50
+49
 00:02:38,550 --> 00:02:41,290
 and a fix you can review.
 
-51
+50
 00:02:41,300 --> 00:02:43,540
 That's Detectra.

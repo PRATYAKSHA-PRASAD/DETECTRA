@@ -1,9 +1,56 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0c0e"><title>Detectra — Night Depot morning report</title><meta name="description" content="Explore the 39,420 cases Detectra checked overnight, three reproducible failures and a separate Docker restart."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0c0e"><title>Detectra · Boundary testing after dark</title><meta name="description" content="Explore the 39,420 cases Detectra checked overnight, three reproducible failures and a separate Docker restart."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css?v=12"><script defer src="app.js?v=12"></script></head>
 <body>
-<header><div class="wrap"><a class="brand" href="#report"><img width="33" height="33" src="mark.svg" alt="">Detectra</a>
-<nav aria-label="Report"><a href="#report">Overview</a><a href="#findings">Findings</a><a href="#timeline">Run log</a><a href="#recovery">Recovery</a><a href="#review">Verification</a></nav>
-<a class="repo" href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA">GitHub ↗</a></div></header>
+<header><div class="wrap"><a class="brand" href="#home"><img width="33" height="33" src="mark.svg" alt="">Detectra</a>
+<nav aria-label="Explore"><a href="#report">Morning report</a><a href="#findings">Bugs</a><a href="#timeline">Run log</a><a href="#recovery">Restart</a><a href="#review">Proof</a></nav>
+<a class="repo" href="#project">Submit project ↗</a></div></header>
+<div class="launch wrap" id="home">
+<div class="pitch"><div class="micro"><span class="led"></span> DETECTRA &nbsp; / &nbsp; BOUNDARY TESTING</div>
+<h1>Every bug leaves a trace, <i>waiting to be detected</i></h1>
+<p>Does your code keep its promises? Detectra checks the edges of a rule and leaves a failing example your team can reproduce.</p>
+<div class="actions"><a href="#project" class="primary">Submit a project &nbsp; ↗</a><button class="outline" id="playTop">▶ &nbsp; Watch 2:44</button></div>
+<a class="read" href="#report">Read the morning report ↓</a></div>
+<div class="counter"><div class="line"><b>Night Depot</b><span class="tag">TRY THE RULE</span></div>
+<div class="paper"><div class="slip">CHECKOUT &nbsp; / &nbsp; RECEIPT 01</div><h3>10% off from $50</h3><p>Change the basket by one cent.</p>
+<div id="prices" role="group" aria-label="Basket amount"><button>$49.99</button><button aria-pressed="true">$50.00</button><button>$50.01</button></div>
+<div class="priceGrid" aria-live="polite"><div>Expected<strong id="should">$45.00</strong></div><div>Charged<strong id="paid">$50.00</strong></div></div>
+<div id="delta" role="status">$5.00 too much · discount missed</div></div>
+<small>Illustration of the seeded Python checkout rule</small></div></div>
+<div id="project" class="wrap" hidden>
+<div class="line"><div class="micro">NEW PROJECT &nbsp; / &nbsp; PYTHON</div><a href="#home">← Back to overview</a></div>
+<h2>What should your code do?</h2>
+<p>Prepare a boundary test here. You can download it privately or request a project review through a public GitHub issue. Only the Night Depot benchmark runs automatically.</p>
+<div class="workspace">
+<form id="request">
+<h3>1. Describe one rule</h3>
+<label for="source">Import a Python file (optional)</label><input type="file" id="source" accept=".py" aria-describedby="filehint"><small id="filehint">Local only · 1 MiB max. Reads integer examples from docstrings. Your file stays in this browser and never runs.</small><p id="importStatus" role="status"></p><select id="exampleList" aria-label="Imported example" hidden></select>
+<label for="url">Public GitHub repository (needed to share)</label><input id="url" type="url" maxlength="160" placeholder="https://github.com/owner/repository" autocomplete="off">
+<label for="fn">Python function</label><input id="fn" required maxlength="60" pattern="[a-zA-Z][a-zA-Z0-9_]*" placeholder="delivery_cost">
+<label for="rule">Expected behaviour in plain English</label><textarea id="rule" required minlength="5" maxlength="220" placeholder="Up to and including 500 grams, shipping costs 350 cents."></textarea>
+<div class="fieldrow"><div><label for="edge">Boundary input</label><input type="number" id="edge" min="-999999999" max="999999999" step="1" required placeholder="500"></div><div><label for="expected">Expected integer</label><input id="expected" type="number" step="1" min="-999999999" max="999999999" required placeholder="350"></div></div>
+<div class="actions"><button class="primary">Preview request →</button><button type="button" id="sample" class="outline">Use example</button><button type="reset">Clear</button></div>
+<p id="err" role="alert"></p>
+</form>
+<article id="preview" tabindex="-1"><h3>2. Review before sharing</h3>
+<div id="empty"><p>Preview a test for the exact boundary and two neighbouring inputs. Check the function name and expected value before sharing.</p>
+<p>Keep private links, code and secrets out of the form. Nothing is submitted when you preview.</p></div>
+<div id="ready" hidden><pre id="draft"></pre><button class="outline" id="save">Download plan ↓</button>
+<p>GitHub will receive this draft when you open it. Sign in and choose <b>Create</b> there to submit publicly. This requests human review. It does not launch a job.</p>
+<a id="send" class="primary" target="_blank" rel="noopener noreferrer">Open GitHub draft ↗</a></div>
+</article></div>
+<details><summary>Prefer to plan tests on your own computer?</summary>
+<p>Follow the <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#quick-start">installation guide</a>. In the Detectra directory, put an authorized Python source snapshot inside <code>examples/my_project</code>. Use top-level functions taking and returning one integer, with examples in the docstring.</p>
+<pre>def crates_needed(parcels: int) -> int:
+    """One crate holds six parcels.
+
+    Examples:
+        6 -> 1
+        7 -> 2
+    """
+    return (parcels + 5) // 6</pre>
+<p>From the Detectra root, run the following commands in Linux or WSL.</p><pre>npm run demo -- --repo examples/my_project --id my-review
+cat runs/offline/my-review/plan.json</pre>
+<p>Reuse the ID for an interrupted plan. Use a new ID after changing the snapshot. The planner reads contracts without executing your functions. <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#other-repositories">See supported inputs and limits ↗</a></p></details></div>
 <main class="wrap" id="report">
 <div class="hero"><canvas id="sun" aria-hidden="true"></canvas><div class="heroText"><div class="micro"><span class="led"></span> NIGHT DEPOT &nbsp; / &nbsp; NIGHT-01 COMPLETE</div>
 <h1>Morning report<span>.</span></h1>
@@ -30,7 +77,7 @@
 <article><div class="line"><strong>Task completions</strong><span class="mono" id="count">Loading log…</span></div><div id="bars"></div><div class="axis mono"><span>01:27</span><span>03:00</span><span>04:30</span><span>06:00</span><span>07:33 IST</span></div>
 <div class="line inspect"><button class="outline" id="prev" aria-label="Previous time window">←</button><span id="window" aria-live="polite"></span><button class="outline" id="next" aria-label="Next time window">→</button></div>
 <div class="line"><strong>Follow a batch</strong><select id="batches" aria-label="Choose a batch"></select></div><div id="trace"></div></article>
-<p class="note">The agents ran 39,420 cases with zero inconclusive results. The log records work and elapsed time. It alone cannot prove the absence of human input. <a href="run-summary.txt">View the original counts ↗</a></p>
+<p class="note">The agents ran 39,420 cases with zero inconclusive results. The log records work and elapsed time. It alone cannot prove the absence of human input. <a href="run-summary.txt">View the original counts ↗</a> · <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/blob/gh-pages/runs/docker/night-01/timeline.csv">GitHub run log ↗</a></p>
 <h3>How the agents work together</h3><div class="flow" id="flow"></div><p class="note">Omega ran deterministic policies overnight. Docker executes only the pinned Python benchmark. Other supported Python repositories receive static plans. SQLite keeps completed work between restarts.</p></section>
 <section id="recovery"><div class="line"><div><div class="micro">03 &nbsp; / &nbsp; DEMO-01 · SEPARATE DOCKER RUN</div><h2>We pulled the plug.</h2></div><a class="link" href="events.jsonl" download>Recovery log ↓</a></div>
 <p>Replay the recorded events from a live interruption. The video shows the process being killed. The log labels the restart “manual or unknown”.</p>
@@ -45,6 +92,9 @@ npm run verify:run -- --id retry-example</pre></details></article></section>
 <article><label>03 / Gatekeeper</label><h3>Human review</h3><p>SonarCloud passed on <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/commit/43d041c">43d041c</a> with security A on new code. Gatekeeper matched the revision. It cannot approve a merge.</p><a href="https://sonarcloud.io/api/qualitygates/project_status?analysisId=9a5f9a6a-571d-4599-8c88-756c14c36a4b">Check this analysis ↗</a></article></div>
 <article style="margin-top:18px" class="pr"><label>Beyond the benchmark · GitHub pull request #1</label><h3>Two green checks. One good reason to stop.</h3><p>On <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/commit/a61ef37">a61ef37</a>, SonarCloud passed and <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/actions/runs/51351883767">the tests passed</a>. Tirion spotted a branch name that could also name a tag. Omega returned HOLD. GitHub blocked the merge.</p><p>Omega sends the full supported patch to Tirion. On the approved revision, that was 34,860 bytes. A maintainer records the decision for that exact commit. GitHub requires it alongside the tests and SonarCloud. After correction, <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/actions/runs/51387707490">tests passed</a>, SonarCloud passed and <a href="https://api.github.com/repos/PRATYAKSHA-PRASAD/DETECTRA/commits/a111dac5e125576cb66225d02f9b17f431b1b281/status">Tirion approved a111dac</a>. GitHub merged PR #1 under the protection rules.</p><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/pull/1">Inspect the pull request ↗</a> &nbsp; · &nbsp; <a href="https://api.github.com/repos/PRATYAKSHA-PRASAD/DETECTRA/commits/a61ef37aaaf50dc8f9278ad6e43912f5365687d1/status">Read the recorded hold ↗</a></article>
 <p class="note">Tirion was the primary coding agent. <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#how-the-work-was-checked">Trace the nine original SonarCloud findings to their fixes ↗</a></p></section>
-<footer class="line"><div>Detectra · Pratyaksha Prasad<br>The Sleepless Semicolon / Night Shift 2026<br>ChatGPT and Codex assisted. Claude reviewed the design and edited an earlier demo. This cut uses synthetic narration.</div><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#quick-start">Run Detectra locally ↗</a></footer></main>
-<dialog><div class="line"><strong>Detectra · Project walkthrough</strong><button class="outline" id="close" aria-label="Close video">✕</button></div><video poster="poster.jpg" playsinline controls preload="none" src="demo.mp4"></video><div id="chapters"></div><small>Recorded demonstrations with synthetic narration. Waiting time shortened. The video shows main at 5aa9d56. <a href="demo.mp4">Open MP4 ↗</a> · <a href="captions.srt">Captions ↓</a></small></dialog>
+<details class="limits"><summary>What went wrong, and what still needs a human?</summary>
+<p>The first 12 tasks survived a deliberate stop in a separate Docker test. The unfinished task had to run again. We also saw a container timeout under parallel load. All 61 tests passed in sequence. Revisit the timeout before scheduling several jobs together.</p>
+<p>The original three defects remain in the benchmark. A developer still needs to review the proposed fixes. The agents only run the pinned Python example. A <a href="#project">project request</a> prepares a test for review.</p></details>
+<footer class="line"><div>Detectra · Pratyaksha Prasad<br>The Sleepless Semicolon / Night Shift 2026<br>ChatGPT and Codex assisted. Claude reviewed the design and edited an earlier demo. Synthetic narration.</div><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#quick-start">Run Detectra locally ↗</a></footer></main>
+<dialog><div class="line"><strong>Detectra · Project walkthrough</strong><button class="outline" id="close" aria-label="Close video">✕</button></div><video poster="poster.jpg" playsinline controls preload="none" src="demo.mp4?v=12"></video><div id="chapters"></div><small>Recorded demonstrations with synthetic narration. Waiting time shortened. The video shows main at 5aa9d56. <a href="demo.mp4?v=12">Open MP4 ↗</a> · <a href="captions.srt">Captions ↓</a></small></dialog>
 </body></html>
