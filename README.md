@@ -1,4 +1,5 @@
-# Detectra
+# DETECTRA
+## Every bug leaves a trace, waiting to be detected!
 
 The Sleepless Semicolon · [Night Shift 2026](https://www.wemakedevs.org/hackathons/nightshift) · [MIT](LICENSE)
 
