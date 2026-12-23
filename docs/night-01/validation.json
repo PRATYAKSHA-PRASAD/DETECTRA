@@ -1,0 +1,110 @@
+{
+  "verification": {
+    "agent": "verifier",
+    "omegaRunId": "run_50b4f64a-82ad-4b42-b3da-1bacac4936b6",
+    "image": "sha256:723f5e668f1236dad0dddf33cafd94cf6761ae91d42885cc04213133fb41d6d9",
+    "sha256": "52d19621144d5159d31bdb5feb705a7f006cedd31d7f98b2a32da6af640efc1a",
+    "checks": [
+      {
+        "name": "cartons_faulty",
+        "input": 11,
+        "expected": 1,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 1
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "cartons_faulty",
+        "input": 12,
+        "expected": 1,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 1
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "cartons_faulty",
+        "input": 13,
+        "expected": 2,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 2
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "postage_faulty",
+        "input": 499,
+        "expected": 350,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 350
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "postage_faulty",
+        "input": 500,
+        "expected": 350,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 350
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "postage_faulty",
+        "input": 501,
+        "expected": 425,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 425
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "checkout_faulty",
+        "input": 4999,
+        "expected": 4999,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 4999
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "checkout_faulty",
+        "input": 5000,
+        "expected": 4500,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 4500
+        },
+        "verdict": "correct"
+      },
+      {
+        "name": "checkout_faulty",
+        "input": 5001,
+        "expected": 4501,
+        "oracle": "reference",
+        "actual": {
+          "kind": "value",
+          "value": 4501
+        },
+        "verdict": "correct"
+      }
+    ],
+    "passed": true
+  }
+}

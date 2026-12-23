@@ -25,6 +25,10 @@ Detectra turns documented Python functions into a reviewable test plan. Two Omeg
 
 **Phase 2 executes a separate, controlled [benchmark suite](examples/night_depot_bench/benchmark.py) in Docker.** Challenger builds reproducible batches. Investigator compares observed values with independent references, shrinks failures and writes regression tests and a morning report. The general `demo` command remains static-only. See [operating instructions](docs/OPERATIONS.md) for recovery, regression reproduction and unattended execution.
 
+## After the overnight run
+
+[Follow the repair review](docs/REVIEW.md) from an Omega request to Tirion through nine Docker checks and a revision-specific SonarQube decision. The proposed functions live in a separate file. The original failures remain reproducible.
+
 ## Quick start
 
 From the project root on Linux/WSL, use Node 22.18+ (tested on 22.24.0), npm and a trusted system Python 3.8â€“3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.

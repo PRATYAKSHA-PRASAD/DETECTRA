@@ -1,0 +1,12 @@
+{
+  "proposal": {
+    "agent": "proposer",
+    "omegaRunId": "run_96c3d29c-b7ee-4c0d-a320-f29de290a4bf",
+    "candidate": "examples/review/benchmark.py",
+    "choices": {
+      "cartons_faulty": "ceiling_division",
+      "postage_faulty": "inclusive_base",
+      "checkout_faulty": "inclusive_discount"
+    }
+  }
+}
