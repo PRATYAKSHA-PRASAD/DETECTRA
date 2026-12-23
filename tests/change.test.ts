@@ -81,16 +81,23 @@ test("reject changes that cannot be fully reviewed", async () => {
 });
 
 test("only a clean branch with current main as ancestor has a review snapshot", () => {
-	const read = (cmd: string, arg?: string) => {
+	const read = (cmd: string, arg?: string, ref?: string) => {
 		if (cmd === "status") return "";
-		if (cmd === "rev-parse") return arg === "HEAD" ? head : base;
+		if (cmd === "rev-parse") {
+			assert.equal(arg, "--verify");
+			if (ref === "HEAD") return head;
+			assert.equal(ref, "refs/remotes/origin/main");
+			return base;
+		}
 		if (cmd === "merge-base") return base;
 		return patch;
 	};
 	assert.deepEqual(snapshot(read), view());
 	assert.throws(() => snapshot(() => " M file"));
 	assert.throws(() =>
-		snapshot((cmd, arg) => (cmd === "merge-base" ? head : read(cmd, arg))),
+		snapshot((cmd, arg, ref) =>
+			cmd === "merge-base" ? head : read(cmd, arg, ref),
+		),
 	);
 });
 

@@ -6,7 +6,7 @@ import { askTirion } from "./review-candidate.ts";
 
 function git(...args: string[]) {
 	return new TextDecoder("utf-8", { fatal: true }).decode(
-		execFileSync("/usr/bin/git", args, {
+		execFileSync("/usr/bin/git", ["--no-replace-objects", ...args], {
 			cwd: fileURLToPath(new URL("../", import.meta.url)),
 			shell: false,
 			timeout: 15000,
@@ -18,13 +18,13 @@ function git(...args: string[]) {
 export function snapshot(read = git) {
 	if (read("status", "--porcelain", "--untracked-files=normal").trim())
 		throw Error("Dirty checkout");
-	const base = read("rev-parse", "origin/main").trim();
-	const head = read("rev-parse", "HEAD").trim();
+	const base = read("rev-parse", "--verify", "refs/remotes/origin/main").trim();
+	const head = read("rev-parse", "--verify", "HEAD").trim();
 	if (
 		!/^[a-f0-9]{40}$/.test(base) ||
 		!/^[a-f0-9]{40}$/.test(head) ||
 		base === head ||
-		read("merge-base", "origin/main", "HEAD").trim() !== base
+		read("merge-base", base, head).trim() !== base
 	)
 		throw Error("Update from main before review");
 	const patch = read(

@@ -37,3 +37,5 @@ Omega author run `run_d6f56be2-0c06-490f-a640-85cf97de4bd9` requested the initia
 ## The first live hold
 
 In [PR #1](https://github.com/PRATYAKSHA-PRASAD/DETECTRA/pull/1), Omega run `run_11df2d61-0bc1-4907-9d6a-954bd12501cc` routed `f3fe8f8` to Tirion. It rejected a possible duplicate decision field. A second Omega author turn (`run_0e41f2ed-a945-4c46-9b58-9171a13f705f`) asked Tirion for the correction. A regression test now covers both ordinary and escaped duplicate keys. The first hosted test run also exposed an unsafe Node installation path. CI now copies the setup action’s binary into a private folder without relaxing the executable checks.
+
+The next review of `a61ef37` flagged ambiguity between branch and tag names. The worker now resolves `refs/remotes/origin/main` explicitly and compares the actual commit IDs.
