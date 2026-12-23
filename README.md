@@ -10,13 +10,13 @@ The Sleepless Semicolon · [Night Shift 2026](https://www.wemakedevs.org/hackath
 | --- | --- | --- |
 | 0:00–0:30 | [Morning brief](docs/night-01/README.md) | Three orders, expected and actual charges or quantities, and a regression test for each defect. |
 | 0:30–1:00 | [timeline.csv](docs/night-01/timeline.csv) | Find `19:58:13.070` UTC. Investigator picks up Challenger’s batch 17 ms later. |
-| 1:00–1:30 | [Demo video](#demo-video) · [Docker recovery log](docs/demo-01/events.jsonl) | Jump to 0:58 in the video. Twelve tasks survived the interruption. All 37 completions were unique. |
+| 1:00–1:30 | [Interactive report](https://pratyaksha-prasad.github.io/DETECTRA/) · [Docker recovery log](docs/demo-01/events.jsonl) | Twelve tasks survived the interruption. All 37 completions were unique. |
 | 1:30–2:00 | [SonarCloud dashboard](https://sonarcloud.io/dashboard?id=PRATYAKSHA-PRASAD_DETECTRA) · [Fix history](#how-the-work-was-checked) | Compare the live gate with the revision that cleared the nine findings. |
 
-### Demo video
+### Interactive morning report
 
-[Video link pending publication] · The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
-<!-- Replace the placeholder above with the public recording URL. -->
+[Explore the report and replay the recovery log](https://pratyaksha-prasad.github.io/DETECTRA/). The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
+
 
 ## What a team gets
 
@@ -45,6 +45,10 @@ In the [follow-up](docs/REVIEW.md), Tirion chooses between two pre-written corre
 ### Static planning with `npm run demo`
 
 The [planning fixture](examples/night_depot) contains two functions and twelve documented expectations. Six parcels require one crate and seven require two. When a proposed input has no documented answer, Architect records `expected: null` and `oracle: "needs-review"`. This command stops after planning. The [Docker benchmark](#docker-benchmark) runs separately.
+
+## Pull request review
+
+[Follow a code change](docs/CHANGE_REVIEW.md) from an Omega worker to Tirion. A separate GitHub status records the decision for that exact commit. GitHub runs the test suite and SonarCloud checks the pull request. This workflow is separate from the overnight run and the later review of the repaired copy.
 
 ## How the work was checked
 
@@ -138,7 +142,7 @@ The recovery test kills a real child process with `SIGKILL` while its offline pl
 
 ## SonarQube Cloud and development
 
-**Tool disclosure.** Tirion was the primary implementation agent. ChatGPT assisted with design and troubleshooting. Codex assisted with recovery, implementation, verification, documentation and the final video pass. Claude reviewed the design and edited the demo video. The video uses synthetic narration. Omega orchestrates the agents.
+**Tool disclosure.** Tirion was the primary implementation agent. ChatGPT assisted with design and troubleshooting. Codex assisted with recovery, implementation, verification, documentation and the final video pass. Claude reviewed the design and edited an earlier demo. Codex prepared the dashboard and the new cut with synthetic narration. Omega orchestrates the agents.
 
 [SonarScanner CLI](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-cli) reads `sonar-project.properties` and `lcov.info`. From an authorized checkout, provide `SONAR_TOKEN` through a secret store, run `npm run coverage`, then `sonar-scanner` **only when authorized to upload analysis**. The scanner waits for the existing quality gate. Configuration is not a passing gate. Do not alter the event gate or commit tokens.
 

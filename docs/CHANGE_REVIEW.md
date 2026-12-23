@@ -1,0 +1,35 @@
+# How a change gets reviewed
+
+The nightly benchmark ends with a report. The [bounded repair experiment](REVIEW.md) and the pull request workflow below are separate developer actions. No code is merged by the agents.
+
+## Before review
+
+Start a branch from current main. Commit the change, including tests, and inspect it for private data. Use a trusted Linux checkout with Node 22.18+, dependencies installed, an authenticated Tirion CLI and a current `origin/main`. The reviewer sends the entire committed text diff to Tirion. Run it only on public, authorized changes. Never run an unknown contributor’s code with personal credentials. Inspect proposed changes to the reviewer itself before use.
+
+```bash
+git fetch origin main
+git diff --stat origin/main HEAD
+npm run check
+node src/change.ts
+```
+
+## What is checked
+
+1. The [change reviewer](../src/change.ts) checks for a clean checkout and current main ancestry. It captures the entire committed diff, including tests and documentation. Empty, binary, oversized and metadata-only patches are outside this workflow. Keep changes below 48,000 UTF-8 bytes.
+2. An Omega worker calls Tirion once in ask mode. [Tirion’s review](../src/change-review.ts) must name the head SHA and SHA-256 of the diff, return a decision and give a reason. Malformed replies, errors and changed snapshots block approval. The prompt instructs the model to treat the patch as data. Always inspect the reasoning yourself.
+3. The maintainer checks the local Omega run ID, decision, base and head against the open pull request. Publish a status only for that reviewed head. If the result is HOLD, address the feedback on the branch and repeat. A new commit needs a new status.
+4. The intended main branch rules require a pull request, an up-to-date branch, `detectra/omega-tirion`, `Detectra tests` and `SonarCloud Code Analysis`. Check the actual GitHub merge box for enforcement. The Actions runner gets read-only repository access and no Tirion credentials.
+
+For maintainers with GitHub CLI, publish a reviewed PASS from a separate trusted shell. Use the full reviewed head and the Omega run ID, with no secrets or raw prompt in the description. The status records the maintainer’s attestation. It is not a cryptographic signature from Tirion. A writer able to set commit statuses must be trusted.
+
+```bash
+gh api --method POST "repos/PRATYAKSHA-PRASAD/DETECTRA/statuses/$REVIEWED_HEAD" \
+  -f state=success -f context=detectra/omega-tirion \
+  -f description="Tirion PASS via Omega $OMEGA_RUN_ID"
+```
+
+The local workflow does not publish, merge or change repository settings. After merge, [Gatekeeper](REVIEW.md) separately checks the latest main analysis against a clean checkout and the verified Python copy. That decision remains advisory. Earlier commits predate the pull request workflow.
+
+## Development evidence
+
+Omega author run `run_d6f56be2-0c06-490f-a640-85cf97de4bd9` requested the initial patch review function from Tirion. Codex adapted the validation, integrated the worker and added the regression tests. See [the tests](../tests/change.test.ts) for simulated HOLD and stale-response cases. They do not consume model quota.

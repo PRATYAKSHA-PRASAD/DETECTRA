@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { test } from "node:test";
+import { reviewChange, snapshot } from "../src/change.ts";
+import { reviewPatch } from "../src/change-review.ts";
+
+const base = "a".repeat(40);
+const head = "b".repeat(40);
+const patch = "diff --git a/n b/n\n--- a/n\n+++ b/n\n@@ -1 +1 @@\n-old\n+new\n";
+const sha256 = createHash("sha256").update(patch).digest("hex");
+const ok = { head, sha256, decision: "PASS", reason: "Checked both lines" };
+const view = () => ({ base, head, patch });
+
+test("Omega sends the full committed patch to Tirion once and binds its answer", async () => {
+	let calls = 0;
+	const out = await reviewChange(view, async (prompt) => {
+		calls++;
+		assert.ok(prompt.endsWith(patch));
+		assert.ok(prompt.includes(head) && prompt.includes(sha256));
+		return JSON.stringify(ok);
+	});
+	assert.equal(calls, 1);
+	assert.equal(out.decision, "PASS");
+	assert.equal(out.base, base);
+	assert.ok(out.omegaRunId);
+});
+
+test("missing, stale, malformed or vetoed replies hold the change", async () => {
+	for (const answer of [
+		null,
+		[],
+		{ ...ok, extra: true },
+		{ ...ok, head: base },
+		{ ...ok, sha256: "other" },
+		{ ...ok, decision: "HOLD" },
+		{ ...ok, decision: "OK" },
+		{ ...ok, reason: " " },
+		{ ...ok, reason: "x\nx" },
+		{ ...ok, reason: "x".repeat(241) },
+	]) {
+		assert.equal(
+			(await reviewPatch(patch, head, async () => JSON.stringify(answer)))
+				.decision,
+			"HOLD",
+		);
+	}
+	assert.equal(
+		(
+			await reviewPatch(patch, head, async () => {
+				throw Error("unavailable");
+			})
+		).decision,
+		"HOLD",
+	);
+	assert.equal(
+		(await reviewPatch(patch, head, async () => "not JSON")).decision,
+		"HOLD",
+	);
+});
+
+test("reject changes that cannot be fully reviewed", async () => {
+	for (const body of [
+		"",
+		"nonsense",
+		patch + "x".repeat(48001),
+		patch + "\0",
+		patch + "GIT binary patch\n",
+		patch + "\ud800",
+	]) {
+		await assert.rejects(reviewPatch(body, head, async () => ""));
+	}
+	await assert.rejects(reviewPatch(patch, "bad", async () => ""));
+	let calls = 0;
+	await assert.rejects(
+		reviewChange(
+			() => ({ ...view(), patch: calls++ ? patch + "+extra\n" : patch }),
+			async () => JSON.stringify(ok),
+		),
+		/Revision changed/,
+	);
+});
+
+test("only a clean branch with current main as ancestor has a review snapshot", () => {
+	const read = (cmd: string, arg?: string) => {
+		if (cmd === "status") return "";
+		if (cmd === "rev-parse") return arg === "HEAD" ? head : base;
+		if (cmd === "merge-base") return base;
+		return patch;
+	};
+	assert.deepEqual(snapshot(read), view());
+	assert.throws(() => snapshot(() => " M file"));
+	assert.throws(() =>
+		snapshot((cmd, arg) => (cmd === "merge-base" ? head : read(cmd, arg))),
+	);
+});
