@@ -91,6 +91,7 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		if (arg === "--name-only") return "src/feature.ts\0";
 		if (arg === "--raw") return ":100644 100644 123abcd 123abce M\\tfile";
 		if (cmd === "status") return "";
+		if (arg === "--show-prefix") return "\n";
 		if (cmd === "rev-parse") {
 			assert.equal(arg, "--verify");
 			if (ref === "refs/detectra/review") return head;
@@ -102,6 +103,7 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		return patch;
 	};
 	assert.deepEqual(snapshot(read), view());
+	assert.throws(() => snapshot(() => "src/\n"), /repository root/);
 	assert.throws(
 		() =>
 			snapshot((cmd, arg, ref) =>

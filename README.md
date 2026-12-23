@@ -15,7 +15,7 @@ The Sleepless Semicolon · [Night Shift 2026](https://www.wemakedevs.org/hackath
 
 ### Interactive morning report
 
-[Explore the report and replay the recovery log](https://pratyaksha-prasad.github.io/DETECTRA/). The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
+[Watch the captioned walkthrough](https://pratyaksha-prasad.github.io/DETECTRA/#demo) · [Explore the report and replay the recovery log](https://pratyaksha-prasad.github.io/DETECTRA/). The short Docker restart is a separate run. [Check its hash and counts](docs/demo-01/README.md).
 
 
 ## What a team gets

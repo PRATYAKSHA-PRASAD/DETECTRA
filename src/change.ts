@@ -11,12 +11,16 @@ export function decodeGit(bytes: Uint8Array) {
 
 function git(...args: string[]) {
 	return decodeGit(
-		execFileSync("/usr/bin/git", ["--no-replace-objects", ...args], {
-			cwd: process.cwd(),
-			shell: false,
-			timeout: 15000,
-			maxBuffer: 65536,
-		}),
+		execFileSync(
+			"/usr/bin/git",
+			["--no-replace-objects", "-c", "diff.relative=false", ...args],
+			{
+				cwd: process.cwd(),
+				shell: false,
+				timeout: 15000,
+				maxBuffer: 65536,
+			},
+		),
 	);
 }
 
@@ -44,6 +48,8 @@ export function supportedPath(name: string) {
 }
 
 export function snapshot(read = git) {
+	if (read("rev-parse", "--show-prefix") !== "\n")
+		throw Error("Run at the repository root");
 	if (read("status", "--porcelain", "--untracked-files=normal").trim())
 		throw Error("Dirty checkout");
 	const base = read("rev-parse", "--verify", "refs/remotes/origin/main").trim();
