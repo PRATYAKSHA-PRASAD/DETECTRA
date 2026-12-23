@@ -93,3 +93,21 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		snapshot((cmd, arg) => (cmd === "merge-base" ? head : read(cmd, arg))),
 	);
 });
+
+test("a later PASS cannot overwrite a HOLD, even with escaped field names", async () => {
+	for (const k of ["decision", "decis\\u0069on"]) {
+		const duplicate = '{"' + k + '":"HOLD",' + JSON.stringify(ok).slice(1);
+		assert.equal(
+			(await reviewPatch(patch, head, async () => duplicate)).decision,
+			"HOLD",
+		);
+	}
+	const clean = JSON.stringify({
+		...ok,
+		reason: 'Checked: "edge" and \\\\ path',
+	});
+	assert.equal(
+		(await reviewPatch(patch, head, async () => clean)).decision,
+		"PASS",
+	);
+});

@@ -16,5 +16,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22.24.0'
+      # Hosted tool caches can be group-writable. Run the same binary from
+      # a private directory so the production executable policy stays intact.
+      - name: Use a private Node installation
+        run: |
+          install -d -m 700 "$HOME/.detectra-bin"
+          install -m 755 "$(command -v node)" "$HOME/.detectra-bin/node"
+          echo "$HOME/.detectra-bin" >> "$GITHUB_PATH"
       - run: npm ci --ignore-scripts
       - run: npm run check

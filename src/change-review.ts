@@ -63,7 +63,8 @@ export async function reviewPatch(
 
 		const result: unknown = JSON.parse(response);
 
-		if (!validReply(result, head, sha256)) return hold;
+		if (!validReply(result, head, sha256) || !hasExactlyFourKeys(response))
+			return hold;
 
 		return {
 			decision: result.decision,
@@ -74,6 +75,23 @@ export async function reviewPatch(
 	} catch {
 		return hold;
 	}
+}
+
+// After shape validation, extra key colons reveal duplicates lost by JSON.parse.
+function hasExactlyFourKeys(json: string): boolean {
+	let quoted = false;
+	let count = 0;
+	for (let i = 0; i < json.length; i++) {
+		const ch = json[i];
+		if (quoted && ch === "\\") {
+			i++;
+		} else if (ch === '"') {
+			quoted = !quoted;
+		} else if (!quoted && ch === ":") {
+			count++;
+		}
+	}
+	return count === 4;
 }
 
 function validReply(
@@ -97,6 +115,7 @@ function validReply(
 		typeof data.reason === "string" &&
 		data.reason.trim().length > 0 &&
 		data.reason.length <= 240 &&
+		Buffer.from(data.reason).toString() === data.reason &&
 		!Array.from(data.reason).some((ch) => ch < " " || ch.charCodeAt(0) === 127)
 	);
 }

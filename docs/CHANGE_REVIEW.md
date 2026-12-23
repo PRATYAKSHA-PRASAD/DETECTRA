@@ -18,7 +18,7 @@ node src/change.ts
 1. The [change reviewer](../src/change.ts) checks for a clean checkout and current main ancestry. It captures the entire committed diff, including tests and documentation. Empty, binary, oversized and metadata-only patches are outside this workflow. Keep changes below 48,000 UTF-8 bytes.
 2. An Omega worker calls Tirion once in ask mode. [Tirion’s review](../src/change-review.ts) must name the head SHA and SHA-256 of the diff, return a decision and give a reason. Malformed replies, errors and changed snapshots block approval. The prompt instructs the model to treat the patch as data. Always inspect the reasoning yourself.
 3. The maintainer checks the local Omega run ID, decision, base and head against the open pull request. Publish a status only for that reviewed head. If the result is HOLD, address the feedback on the branch and repeat. A new commit needs a new status.
-4. The intended main branch rules require a pull request, an up-to-date branch, `detectra/omega-tirion`, `Detectra tests` and `SonarCloud Code Analysis`. Check the actual GitHub merge box for enforcement. The Actions runner gets read-only repository access and no Tirion credentials.
+4. The main branch rules require a pull request, an up-to-date branch, `detectra/omega-tirion`, `Detectra tests` and `SonarCloud Code Analysis`. Check the actual GitHub merge box for enforcement. The Actions runner gets read-only repository access and no Tirion credentials.
 
 For maintainers with GitHub CLI, publish a reviewed PASS from a separate trusted shell. Use the full reviewed head and the Omega run ID, with no secrets or raw prompt in the description. The status records the maintainer’s attestation. It is not a cryptographic signature from Tirion. A writer able to set commit statuses must be trusted.
 
@@ -33,3 +33,7 @@ The local workflow does not publish, merge or change repository settings. After 
 ## Development evidence
 
 Omega author run `run_d6f56be2-0c06-490f-a640-85cf97de4bd9` requested the initial patch review function from Tirion. Codex adapted the validation, integrated the worker and added the regression tests. See [the tests](../tests/change.test.ts) for simulated HOLD and stale-response cases. They do not consume model quota.
+
+## The first live hold
+
+In [PR #1](https://github.com/PRATYAKSHA-PRASAD/DETECTRA/pull/1), Omega run `run_11df2d61-0bc1-4907-9d6a-954bd12501cc` routed `f3fe8f8` to Tirion. It rejected a possible duplicate decision field. A second Omega author turn (`run_0e41f2ed-a945-4c46-9b58-9171a13f705f`) asked Tirion for the correction. A regression test now covers both ordinary and escaped duplicate keys. The first hosted test run also exposed an unsafe Node installation path. CI now copies the setup action’s binary into a private folder without relaxing the executable checks.
