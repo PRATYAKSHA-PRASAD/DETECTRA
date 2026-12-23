@@ -1,0 +1,14 @@
+# Detectra morning report — Docker benchmark
+
+Run night-01 · complete · seed 20261222 · active 21908912 ms
+2460 batches; 39420 cases executed; 42949 total calls (20972898 ms).
+38834 correct; 586 confirmed failures; 0 inconclusive; 0 timed out; 0 invalid; 0 exceptions (can overlap confirmed).
+
+## Functions and benchmark evaluation
+3 faulty functions detected; 0 flagged controls. Only evaluate coverage on completed runs.
+- cartons (control): 6571 cases, not flagged
+- cartons_faulty (deliberately faulty): 6571 cases, flagged
+- postage (control): 6570 cases, not flagged
+- postage_faulty (deliberately faulty): 6570 cases, flagged
+- checkout (control): 6569 cases, not flagged
+- checkout_faulty (deliberately faulty): 6569 cases, flagged

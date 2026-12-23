@@ -2,7 +2,22 @@
 
 **Every bug leaves a trace, waiting to be detected.**
 
-The Sleepless Semicolon · [Night Shift 2026](https://www.wemakedevs.org/hackathons/nightshift) · [MIT](LICENSE)
+The Sleepless Semicolon Â· [Night Shift 2026](https://www.wemakedevs.org/hackathons/nightshift) Â· [MIT](LICENSE)
+
+## A 5,000-cent cart should cost 4,500. It cost 5,000.
+
+Detectra checks whether code still does what its contract promises. The overnight run found that missed discount, an extra postage charge and a spare carton. Start with the [morning brief](docs/night-01/README.md) for three reproducible cases and the decisions they require.
+
+**6 h 05 min active · 39,420 cases · 3 of 3 seeded defects detected · 0 of 3 controls flagged.** Execution is limited to the pinned Night Depot Python benchmark. General repositories get static planning only.
+
+| Stage | Owner | Handoff |
+| --- | --- | --- |
+| Read | Scout | Contract and risk for each documented function |
+| Plan | Architect | Boundary ideas with missing expectations marked for review |
+| Exercise | Challenger | Seeded inputs for a named function and round |
+| Check | Investigator | Isolated results, reduced examples and regression tests |
+
+[Run timeline](docs/night-01/timeline.csv) · [Recovery log](docs/night-01/recovery.txt) · [Quality gate](https://sonarcloud.io/dashboard?id=PRATYAKSHA-PRASAD_DETECTRA)
 
 Detectra turns documented Python functions into a reviewable test plan. Two Omega agents cooperate: **Scout** identifies the main risk in each contract, then **Architect** proposes boundary inputs. Detectra preserves documented results and flags missing expectations for review rather than asking an LLM to invent the right answer.
 
@@ -12,7 +27,7 @@ Detectra turns documented Python functions into a reviewable test plan. Two Omeg
 
 ## Quick start
 
-From the project root on Linux/WSL, use Node 22.18+ (tested on 22.24.0), npm and a trusted system Python 3.8–3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
+From the project root on Linux/WSL, use Node 22.18+ (tested on 22.24.0), npm and a trusted system Python 3.8â€“3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
 
 ```bash
 npm ci --ignore-scripts
@@ -45,7 +60,7 @@ npm run demo -- --repo examples/night_depot --id sample-review
 node src/cli.ts --help
 ```
 
-Use only stationary repositories you are authorized to inspect. CLI `--repo` accepts directories within the current working directory or Detectra project, without `..` or symlinks. To analyze an external checkout, set `DETECTRA_REPO_ROOT` to its absolute canonical path in the operator's shell and pass that same path to `--repo`. Run IDs contain 1–64 ASCII letters, digits, `_` or `-`, start with a letter or digit, and cannot be reserved device names. Keep the run tree private and owned by the invoking account. Detectra resolves system Python and Docker in trusted OS bin directories, not a project-controlled PATH. Install Omega alongside the active Node binary or in a trusted system bin directory. The offline parser accepts documented public top-level `def name(x: int) -> int` functions without decorators, optional parameters or generators. Use standalone docstring lines such as `6 -> 1` or `-1 -> ValueError` (integers up to 15 digits). Only UTF-8 Python files are supported; syntax must parse on the installed Python. Limits: 100 Python files, 1 MiB source, 1–32 targets, 24 KB serialized contracts. Hidden directories and symlinks are skipped. The parser is not an execution sandbox.
+Use only stationary repositories you are authorized to inspect. CLI `--repo` accepts directories within the current working directory or Detectra project, without `..` or symlinks. To analyze an external checkout, set `DETECTRA_REPO_ROOT` to its absolute canonical path in the operator's shell and pass that same path to `--repo`. Run IDs contain 1â€“64 ASCII letters, digits, `_` or `-`, start with a letter or digit, and cannot be reserved device names. Keep the run tree private and owned by the invoking account. Detectra resolves system Python and Docker in trusted OS bin directories, not a project-controlled PATH. Install Omega alongside the active Node binary or in a trusted system bin directory. The offline parser accepts documented public top-level `def name(x: int) -> int` functions without decorators, optional parameters or generators. Use standalone docstring lines such as `6 -> 1` or `-1 -> ValueError` (integers up to 15 digits). Only UTF-8 Python files are supported; syntax must parse on the installed Python. Limits: 100 Python files, 1 MiB source, 1â€“32 targets, 24 KB serialized contracts. Hidden directories and symlinks are skipped. The parser is not an execution sandbox.
 
 Optional `--local` uses the loopback Ollama endpoint from Omega cookbook 04. Set `OMEGA_MODEL` in your shell to an installed local-only model that returns strict JSON. This path needs a trusted local server and has not been live-tested here. `.env.example` documents variables; there is no automatic `.env` loading.
 
@@ -84,8 +99,8 @@ The recovery test kills a real child process with `SIGKILL` while its offline pl
 
 ## SonarQube Cloud and development
 
-**AI tools disclosure:** Tirion is the primary implementation agent. ChatGPT assists with ideation, architecture, technical guidance and troubleshooting. Omega orchestrates the autonomous agents.
+**AI tools disclosure:** Tirion is the primary implementation agent. ChatGPT assists with ideation, architecture, technical guidance and troubleshooting. Omega orchestrates the agents. Claude reviewed the design. Codex helped with recovery, validation, evidence preparation and documentation.
 
 [SonarScanner CLI](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-cli) reads `sonar-project.properties` and `lcov.info`. From an authorized checkout, provide `SONAR_TOKEN` through a secret store, run `npm run coverage`, then `sonar-scanner` **only when authorized to upload analysis**. The scanner waits for the existing quality gate. Configuration is not a passing gate. Do not alter the event gate or commit tokens.
 
-See [architecture and safety boundaries](ARCHITECTURE.md) and the [submission checklist](docs/HACKATHON_CHECKLIST.md). Next: validate an unattended workload, extend supported contracts and add C++ and JavaScript adapters.
+See [architecture and safety boundaries](ARCHITECTURE.md) and the [submission checklist](docs/HACKATHON_CHECKLIST.md). Future work includes broader contract support and additional language adapters.

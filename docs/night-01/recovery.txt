@@ -1,0 +1,13 @@
+08:19:10.202 Starting hunt-worker.ts   /   simulation   /   seed 35
+08:19:10.215 Worker PID 3584282   /   SQLite checkpoint enabled
+08:19:14.020 Worker 3584282 exited with SIGKILL
+08:19:14.022 Already committed: 4 tasks
+08:19:14.022   saved planning
+08:19:14.022   saved challenger:0:cartons
+08:19:14.023   saved investigator:0:cartons
+08:19:14.023   saved challenger:0:cartons_faulty
+08:19:14.023 Restarting hunt from the same database
+08:19:14.134 First resumed call: cartons_faulty 1
+08:19:16.303 Verified 12 batches and 1 recovery
+08:19:16.304 25 task commits   /   0 duplicate commits
+08:19:16.304 PASS   Same checkpoint, no repeated commits
