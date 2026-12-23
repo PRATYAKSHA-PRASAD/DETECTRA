@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { parseArgs } from "node:util";
-import { runId } from "./paths.ts";
+import { trustedExecutable } from "./executables.ts";
+import { huntOptions } from "./hunt-options.ts";
 import type { Worker } from "./supervision.ts";
 
 export function supervise(
@@ -23,70 +23,56 @@ export function supervise(
 	}
 }
 
-if (import.meta.main) {
-	const { values } = parseArgs({
-		options: {
-			id: { type: "string" },
-			minutes: { type: "string" },
-			seed: { type: "string", default: "42" },
-			local: { type: "boolean" },
+export function shift(args: string[]) {
+	const settings = huntOptions(args, "shift");
+	const node = trustedExecutable("node");
+	const script = fileURLToPath(new URL("./hunt.ts", import.meta.url));
+	const env: NodeJS.ProcessEnv = { ...process.env, PATH: "/usr/bin:/bin" };
+	delete env.NODE_OPTIONS;
+	delete env.NODE_PATH;
+	const session = randomUUID();
+	let generation = 0;
+	let previous: Worker["previous"];
+	return supervise(
+		() => {
+			// Pass the launch record on a private stdin pipe, not through persistent
+			// environment variables, the command line or a reusable run file.
+			const input = JSON.stringify({
+				settings,
+				session,
+				parent: process.pid,
+				generation,
+				previous,
+			});
+			const result = spawnSync(node, [script, "--supervised"], {
+				shell: false,
+				env,
+				input,
+				stdio: ["pipe", "inherit", "inherit"],
+			});
+			previous = {
+				pid: result.pid,
+				status: result.status,
+				signal: result.signal,
+			};
+			generation++;
+			return result;
 		},
-	});
-	if (
-		!values.id ||
-		!values.minutes ||
-		!/^\d+$/.test(values.minutes) ||
-		Number(values.minutes) < 1 ||
-		Number(values.minutes) > 720
-	) {
-		console.error("Specify --id NAME --minutes 1..720 [--seed N] [--local]");
-		process.exitCode = 1;
-	} else {
-		const args = [
-			fileURLToPath(new URL("./hunt.ts", import.meta.url)),
-			"--id",
-			runId(values.id),
-			"--minutes",
-			values.minutes,
-			"--seed",
-			values.seed,
-			"--rounds",
-			"1000",
-			"--size",
-			"16",
-		];
-		if (values.local) args.push("--local");
-		const session = randomUUID();
-		let generation = 0;
-		let previous: Worker["previous"];
-		args.push("--supervised");
-		process.exitCode = supervise(
-			() => {
-				// Pass the launch record on a private stdin pipe, not through persistent
-				// environment variables, the command line or a reusable run file.
-				const input = JSON.stringify({
-					session,
-					parent: process.pid,
-					generation,
-					previous,
-				});
-				const result = spawnSync(process.execPath, args, {
-					input,
-					stdio: ["pipe", "inherit", "inherit"],
-				});
-				previous = {
-					pid: result.pid,
-					status: result.status,
-					signal: result.signal,
-				};
-				generation++;
-				return result;
-			},
-			() =>
-				console.error(
-					new Date().toISOString(),
-					"Worker failed; reopening the same checkpoint.",
-				),
+		() =>
+			console.error(
+				new Date().toISOString(),
+				"Worker failed; reopening the same checkpoint.",
+			),
+	);
+}
+
+if (import.meta.main) {
+	try {
+		process.exitCode = shift(process.argv.slice(2));
+	} catch {
+		console.error(
+			"Check the Node installation and specify --id NAME --minutes 1..720 [--seed N] [--local]",
 		);
+		process.exitCode = 1;
 	}
 }

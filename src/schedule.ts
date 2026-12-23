@@ -2,9 +2,10 @@ import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { challenge, investigate } from "./batches.ts";
 import { benchmarks, type Contract } from "./contracts.ts";
+import { type Settings, validateSettings } from "./hunt-options.ts";
 import type { Execute } from "./language.ts";
 import { ledger } from "./ledger.ts";
-import { readRegular, runId as validateId } from "./paths.ts";
+import { readRegular } from "./paths.ts";
 import type { Plan } from "./planning.ts";
 import { nightDepot } from "./python.ts";
 import {
@@ -18,43 +19,8 @@ import { automatic, type Worker } from "./supervision.ts";
 import { run } from "./workflow.ts";
 
 const { repo, adapter } = nightDepot;
-export type Settings = {
-	root: string;
-	runId: string;
-	seed: number;
-	rounds: number;
-	size: number;
-	durationMs?: number;
-	localModel?: string;
-};
-function validate({
-	runId,
-	seed,
-	rounds,
-	size,
-	durationMs,
-	localModel,
-}: Settings) {
-	validateId(runId, "Invalid hunt settings");
-	if (
-		!Number.isInteger(seed) ||
-		seed < 0 ||
-		seed > 0xffffffff ||
-		!Number.isInteger(rounds) ||
-		rounds < 1 ||
-		rounds > 1000 ||
-		!Number.isInteger(size) ||
-		size < 1 ||
-		size > 32 ||
-		(durationMs !== undefined &&
-			(!Number.isSafeInteger(durationMs) ||
-				durationMs <= 0 ||
-				durationMs > 43200000)) ||
-		(localModel !== undefined &&
-			(!/^[\w.:-]{1,100}$/.test(localModel) || /cloud/i.test(localModel)))
-	)
-		throw new Error("Invalid hunt settings");
-}
+
+export type { Settings } from "./hunt-options.ts";
 
 function targets(plan: Plan) {
 	return benchmarks.map((contract) => {
@@ -112,7 +78,7 @@ export async function hunt(
 	simulated?: Execute,
 	worker?: Worker,
 ) {
-	validate(options);
+	validateSettings(options);
 	const { root, ...settings } = options;
 	const snap = adapter.snapshot(repo);
 	const files = JSON.parse(snap.input);

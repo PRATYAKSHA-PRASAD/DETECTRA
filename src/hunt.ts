@@ -1,57 +1,33 @@
-import { readFileSync } from "node:fs";
-import { parseArgs } from "node:util";
+import { readSync } from "node:fs";
+import { huntOptions } from "./hunt-options.ts";
 import { hunt } from "./schedule.ts";
-import type { Worker } from "./supervision.ts";
+import { workerRequest } from "./supervision.ts";
 
 const usage =
 	"npm run hunt -- --id benchmark --seed 42 --rounds 2 --size 4 [--minutes N] [--local]";
+
+function readLaunch() {
+	if (process.stdin.isTTY) throw new Error("Missing supervisor");
+	const buffer = Buffer.alloc(4096);
+	let length = 0;
+	while (length < buffer.length) {
+		const count = readSync(0, buffer, length, buffer.length - length, null);
+		if (!count) return workerRequest(buffer.toString("utf8", 0, length));
+		length += count;
+	}
+	throw new Error("Oversized supervisor request");
+}
+
 try {
-	const { values } = parseArgs({
-		options: {
-			id: { type: "string", default: "benchmark" },
-			seed: { type: "string", default: "42" },
-			rounds: { type: "string", default: "2" },
-			size: { type: "string", default: "4" },
-			minutes: { type: "string" },
-			local: { type: "boolean" },
-			supervised: { type: "boolean" },
-			help: { type: "boolean" },
-		},
-	});
-	if (values.help) console.log(usage);
+	const args = process.argv.slice(2);
+	const launch =
+		args.length === 1 && args[0] === "--supervised" ? readLaunch() : undefined;
+	const settings = launch?.settings ?? huntOptions(args, "hunt");
+	if (!settings) console.log(usage);
 	else {
-		if (
-			![values.seed, values.rounds, values.size].every((s) => /^\d+$/.test(s))
-		)
-			throw new Error("Invalid hunt settings");
-		if (values.minutes !== undefined && !/^\d+$/.test(values.minutes))
-			throw new Error("Invalid minutes");
-		const model = values.local ? process.env.OMEGA_MODEL : undefined;
-		if (values.local && !model) throw new Error("Missing local model");
-		let worker: Worker | undefined;
-		if (values.supervised) {
-			if (process.stdin.isTTY) throw new Error("Missing supervisor");
-			const launch = JSON.parse(readFileSync(0, "utf8"));
-			if (launch.parent !== process.ppid) throw new Error("Invalid supervisor");
-			worker = { ...launch, pid: process.pid };
-		}
-		const report = await hunt(
-			{
-				root: "runs",
-				runId: values.id,
-				seed: Number(values.seed),
-				rounds: Number(values.rounds),
-				size: Number(values.size),
-				...(values.minutes !== undefined
-					? { durationMs: Number(values.minutes) * 60000 }
-					: {}),
-				...(model ? { localModel: model } : {}),
-			},
-			undefined,
-			worker,
-		);
+		const report = await hunt(settings, undefined, launch?.worker);
 		console.log(
-			model
+			settings.localModel
 				? "Docker benchmark · local planner"
 				: "Docker benchmark · deterministic Omega agents",
 			report.summary,

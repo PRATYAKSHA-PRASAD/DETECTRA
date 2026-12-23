@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {
+	chmodSync,
 	existsSync,
 	linkSync,
 	mkdirSync,
@@ -15,6 +16,7 @@ import { isAbsolute, join, resolve } from "node:path";
 import { type TestContext, test } from "node:test";
 import { trustedExecutable } from "../src/executables.ts";
 import {
+	appendEvent,
 	readRegular,
 	repositoryRoot,
 	runDirectory,
@@ -149,16 +151,104 @@ test("source roots require a bounded canonical location; external access is expl
 		assert.throws(() => repositoryRoot(path));
 });
 
-test("PATH cannot substitute the parser or the Omega executable", (t) => {
+test("SQLite opens only the literal canonical file, including spaces and percent escapes", async (t) => {
+	const root = join(sandbox(t), "data %2F %3Fmode=memory");
+	const store = await openStore(root, identity);
+	const file = join(root, "offline", "ok", "state.sqlite");
+	try {
+		assert.equal(store.db.location(), file);
+		await store.log({ event: "started", summary: "persisted" });
+	} finally {
+		store.close();
+	}
+	const reopened = await openStore(root, identity);
+	try {
+		assert.equal(
+			reopened.db.prepare("SELECT count(*) AS n FROM events").get()?.n,
+			1,
+		);
+	} finally {
+		reopened.close();
+	}
+	chmodSync(file, 0o666);
+	await assert.rejects(openStore(root, identity), /permissions/);
+});
+
+test("refuse writable parents before creating children and restrict artifact destinations", async (t) => {
+	const root = sandbox(t);
+	chmodSync(root, 0o777);
+	await assert.rejects(openStore(root, identity), /permissions/);
+	assert.ok(!existsSync(join(root, "offline")));
+	chmodSync(root, 0o700);
+	for (const name of [
+		"state.sqlite",
+		"other.json",
+		"test_bad.py",
+		"missing/../plan.json",
+	]) {
+		assert.throws(() => writeArtifact(`${root}/${name}`, "bad"));
+	}
+	const outside = sandbox(t);
+	symlinkSync(outside, join(root, "regressions"));
+	assert.throws(() =>
+		writeArtifact(join(root, "regressions/test_x.py"), "bad"),
+	);
+	assert.ok(!existsSync(join(outside, "test_x.py")));
+});
+
+test("a linked source or swapped log cannot read or append to another file", (t) => {
+	const root = sandbox(t);
+	const victim = join(root, "victim");
+	writeFileSync(victim, "unchanged");
+	const log = join(root, "events.jsonl");
+	writeArtifact(log, "");
+	appendEvent(root, "event");
+	assert.equal(readRegular(log), "event\n");
+	rmSync(log);
+	symlinkSync(victim, log);
+	assert.throws(() => appendEvent(root, "bad"), /linked/);
+	rmSync(log);
+	linkSync(victim, log);
+	assert.throws(() => appendEvent(root, "bad"), /linked/);
+	assert.throws(() => writeArtifact(log, "bad"), /linked/);
+	linkSync(victim, join(root, "source.py"));
+	assert.throws(() => snapshot(root), /linked/);
+	assert.equal(readFileSync(victim, "utf8"), "unchanged");
+});
+
+test("reject parent segments before normalization, noncanonical grants and linked source ancestors", (t) => {
+	const root = sandbox(t);
+	const repo = join(root, "repo");
+	mkdirSync(repo);
+	const alias = join(root, "alias");
+	symlinkSync(repo, alias);
+	assert.throws(() => snapshot(`${repo}/../repo`), /directory/);
+	assert.throws(() => snapshot(alias), /directory/);
+	const old = process.env.DETECTRA_REPO_ROOT;
+	t.after(() => {
+		if (old === undefined) delete process.env.DETECTRA_REPO_ROOT;
+		else process.env.DETECTRA_REPO_ROOT = old;
+	});
+	for (const grant of ["/", `${repo}/..`, alias]) {
+		process.env.DETECTRA_REPO_ROOT = grant;
+		assert.throws(() => repositoryRoot(repo));
+	}
+	process.env.DETECTRA_REPO_ROOT = repo;
+	assert.throws(() => repositoryRoot(`${repo}\\..\\elsewhere`));
+	assert.equal(snapshot(repositoryRoot(repo)).count, 0);
+});
+
+test("PATH cannot substitute Node, the parser or the Omega executable", (t) => {
 	const root = sandbox(t);
 	const old = process.env.PATH;
 	t.after(() => {
 		if (old === undefined) delete process.env.PATH;
 		else process.env.PATH = old;
 	});
-	for (const name of ["python3", "omega", "docker"])
+	for (const name of ["node", "python3", "omega", "docker"])
 		writeFileSync(join(root, name), "not a binary", { mode: 0o700 });
 	process.env.PATH = root;
+	assert.equal(trustedExecutable("node"), process.execPath);
 	assert.ok(isAbsolute(trustedExecutable("python3")));
 	assert.equal(discover(snapshot("examples/night_depot").input).length, 2);
 	for (const name of ["omega", "docker"] as const) {

@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import { renameSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { pathToFileURL } from "node:url";
 import type { AgentWorkflowCheckpoint } from "@future-agi/omega-core";
 import { SqliteVectorMemoryStore } from "@future-agi/omega-memory";
-import { databaseFile, directory, regular, runDirectory } from "./paths.ts";
+import { artifactPath, databaseFile, runDirectory } from "./paths.ts";
 
-export function writeArtifact(path: string, text: string) {
-	directory(dirname(path));
-	regular(path);
+export function writeArtifact(destination: string, text: string) {
+	const path = artifactPath(destination);
 	const temp = `${path}.${randomUUID()}.tmp`;
 	writeFileSync(temp, text, { flag: "wx", mode: 0o600, flush: true });
 	renameSync(temp, path);
@@ -32,8 +32,11 @@ type Entry = {
 export async function openStore(root: string, identity: Identity) {
 	const dir = runDirectory(root, identity.mode, identity.runId, true);
 	const path = databaseFile(dir);
-	const db = new DatabaseSync(path);
+	// Give Node a local file URL built from the canonical OS filename, never
+	// parse a CLI value as a connection string or SQLite URI.
+	const db = new DatabaseSync(pathToFileURL(path), { allowExtension: false });
 	try {
+		if (db.location() !== path) throw new Error("Unexpected SQLite location");
 		// One file per run. SQLite holds this lock across commits and the OS
 		// releases it even on SIGKILL. No stale pid files or manual unlocks.
 		db.exec(`PRAGMA locking_mode=EXCLUSIVE;

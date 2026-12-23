@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstatSync, readdirSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { readdirSync } from "node:fs";
+import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { trustedExecutable } from "./executables.ts";
 import type { Target } from "./language.ts";
@@ -21,28 +21,27 @@ const ignored = new Set([
 // The snapshot is used for both hashing and parsing, so edits can't change the
 // input between those two operations. Source text stays out of agent prompts.
 export function snapshot(directory: string) {
-	const root = checkedDirectory(resolve(directory));
-	if (!lstatSync(root).isDirectory())
-		throw new Error("Expected a repository directory, not a link");
+	const root = checkedDirectory(directory);
 	const files: { path: string; source: string }[] = [];
 	let remaining = 1024 * 1024;
 	let entries = 10000;
 	function visit(dir: string, depth: number) {
 		if (depth > 32) throw new Error("Repository too deep");
-		for (const name of readdirSync(dir).sort()) {
+		const children = readdirSync(dir, { withFileTypes: true });
+		// Preserve the snapshot's code-unit order, independent of locale.
+		children.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+		for (const child of children) {
 			if (--entries < 0) throw new Error("Too many repository entries");
+			const { name } = child;
 			if (name.startsWith(".") || ignored.has(name)) continue;
 			const path = join(dir, name);
-			const stat = lstatSync(path);
-			if (stat.isDirectory()) visit(path, depth + 1);
-			if (!stat.isFile() || !name.endsWith(".py")) continue;
-			remaining -= stat.size;
-			if (remaining < 0 || files.length >= 100)
-				throw new Error("Python snapshot exceeds 1 MiB or 100 files");
-			files.push({
-				path: relative(root, path),
-				source: readRegular(path),
-			});
+			if (child.isDirectory()) visit(checkedDirectory(path), depth + 1);
+			if (!child.isFile() || !name.endsWith(".py")) continue;
+			if (files.length >= 100)
+				throw new Error("Python snapshot exceeds 100 files");
+			const source = readRegular(path, remaining);
+			remaining -= Buffer.byteLength(source);
+			files.push({ path: relative(root, path), source });
 		}
 	}
 	visit(root, 0);

@@ -3,15 +3,23 @@ import { dirname, join } from "node:path";
 
 // Never search PATH, npm's project-local .bin, or the submitted repository.
 // The active Node installation may be user-owned (e.g. nvm); OS tools may not.
-export function trustedExecutable(name: "omega" | "python3" | "docker") {
+export function trustedExecutable(
+	name: "node" | "omega" | "python3" | "docker",
+) {
 	const system = ["/usr/bin", "/usr/local/bin", "/opt/homebrew/bin"];
 	const candidates =
-		name === "omega" ? [dirname(process.execPath), ...system] : system;
+		name === "node"
+			? [dirname(process.execPath)]
+			: name === "omega"
+				? [dirname(process.execPath), ...system]
+				: system;
 	for (const base of candidates) {
-		const executable = join(base, name);
+		const executable = name === "node" ? process.execPath : join(base, name);
 		if (!statSync(executable, { throwIfNoEntry: false })) continue;
 		const path = realpathSync(executable);
-		const userOwned = name === "omega" && base === dirname(process.execPath);
+		const userOwned =
+			name === "node" ||
+			(name === "omega" && base === dirname(process.execPath));
 		for (let part = path; ; part = dirname(part)) {
 			const stat = statSync(part);
 			if (

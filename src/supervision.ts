@@ -1,3 +1,4 @@
+import { shiftSettings } from "./hunt-options.ts";
 import type { Event } from "./ledger.ts";
 
 // A supervisor is one process lifetime, not a property of the run ID. A new
@@ -16,6 +17,7 @@ export type Worker = {
 
 function valid(worker: Worker) {
 	return (
+		typeof worker.session === "string" &&
 		/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(worker.session) &&
 		Number.isSafeInteger(worker.parent) &&
 		worker.parent > 0 &&
@@ -52,6 +54,26 @@ export function automatic(
 		previous.parent === worker.parent &&
 		previous.generation + 1 === worker.generation
 	);
+}
+
+export function workerRequest(input: string) {
+	const { settings, session, parent, generation, previous } = JSON.parse(input);
+	const worker: Worker = { session, parent, generation, pid: process.pid };
+	if (
+		!valid(worker) ||
+		parent !== process.ppid ||
+		(generation === 0) !== (previous === undefined)
+	)
+		throw new Error("Invalid supervisor");
+	if (previous !== undefined) {
+		const { pid, signal, status } = previous;
+		worker.previous = { pid, signal, status };
+		if (
+			!automatic({ session, parent, generation: generation - 1, pid }, worker)
+		)
+			throw new Error("Invalid supervisor restart");
+	}
+	return { settings: shiftSettings(settings), worker };
 }
 
 export function continuous(events: Event[]) {

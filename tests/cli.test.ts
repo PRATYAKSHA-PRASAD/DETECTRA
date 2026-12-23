@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
@@ -43,4 +43,28 @@ test("CLI defaults to offline, reuses a completed run and refuses ambiguous mode
 	assert.match(missing.stderr, /OMEGA_MODEL/);
 	assert.equal(cli("--id", "../escape").status, 1);
 	assert.equal(cli("--help").status, 0);
+});
+
+test("worker rejects mixed flags and invalid or oversized stdin without a retry or run files", (t) => {
+	const cwd = mkdtempSync(join(tmpdir(), "detectra-worker-cli-"));
+	t.after(() => rmSync(cwd, { recursive: true, force: true }));
+	const invoke = (script: string, args: string[], input = "") =>
+		spawnSync(process.execPath, [resolve(`src/${script}.ts`), ...args], {
+			cwd,
+			input,
+			encoding: "utf8",
+			timeout: 30000,
+			env: { HOME: cwd, NODE_V8_COVERAGE: process.env.NODE_V8_COVERAGE },
+		});
+	assert.equal(invoke("hunt", ["--help"]).status, 0);
+	for (const result of [
+		invoke("hunt", ["--supervised", "--help"]),
+		invoke("hunt", ["--supervised"], '{"parent":0}'),
+		invoke("hunt", ["--supervised"], "x".repeat(4097)),
+		invoke("shift", ["--id=probe", "--minutes=1", "--seed=--local"]),
+	]) {
+		assert.equal(result.status, 1, result.stderr);
+		assert.doesNotMatch(result.stderr, /reopening|Docker unavailable|xxxxxx/);
+	}
+	assert.equal(existsSync(join(cwd, "runs")), false);
 });

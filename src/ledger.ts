@@ -1,7 +1,7 @@
-import { closeSync, constants, openSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { Actual, Execute } from "./language.ts";
+import { appendEvent } from "./paths.ts";
 import { writeArtifact } from "./store.ts";
 import type { Worker } from "./supervision.ts";
 
@@ -67,15 +67,7 @@ export function ledger(db: DatabaseSync, dir: string) {
 		}
 		active += now - last;
 		last = now;
-		const fd = openSync(
-			logPath,
-			constants.O_WRONLY | constants.O_APPEND | constants.O_NOFOLLOW,
-		);
-		try {
-			writeFileSync(fd, `${line}\n`);
-		} finally {
-			closeSync(fd);
-		}
+		appendEvent(dir, line);
 	}
 	function saved<T>(id: string): T | undefined {
 		const row = db.prepare("SELECT result FROM tasks WHERE id=?").get(id);
