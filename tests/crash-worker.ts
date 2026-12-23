@@ -1,8 +1,8 @@
 import { provider } from "../src/agents.ts";
 import { run } from "../src/workflow.ts";
+import { workerRoot } from "./recovery-root.ts";
 
-const root = process.argv[2];
-if (!root) throw new Error("Missing temporary run root");
+const root = workerRoot();
 const offline = provider();
 await run(
 	{ repo: "examples/night_depot", runId: "recovery", root },

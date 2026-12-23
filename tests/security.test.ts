@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
+import { fork } from "node:child_process";
+import { once } from "node:events";
 import {
 	chmodSync,
 	existsSync,
 	linkSync,
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	readFileSync,
 	rmSync,
 	statSync,
@@ -24,12 +27,53 @@ import {
 } from "../src/paths.ts";
 import { discover, snapshot } from "../src/repository.ts";
 import { type Identity, openStore, writeArtifact } from "../src/store.ts";
+import { createRecoveryRoot } from "./recovery-root.ts";
 
 function sandbox(t: TestContext) {
 	const root = mkdtempSync(join(tmpdir(), "detectra-boundary-"));
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	return root;
 }
+
+async function refusedWorker(worker: URL, cwd: string, args: string[] = []) {
+	const child = fork(worker, args, {
+		cwd,
+		silent: true,
+		timeout: 30000,
+		killSignal: "SIGKILL",
+	});
+	let error = "";
+	child.stderr?.on("data", (chunk) => {
+		error += chunk;
+	});
+	assert.deepEqual(await once(child, "close"), [1, null]);
+	assert.match(error, /Expected a fresh private recovery directory/);
+}
+
+test("neither recovery worker accepts a CLI root, even with valid IPC and cwd", async (t) => {
+	const cwd = createRecoveryRoot(t);
+	const outside = sandbox(t);
+	for (const worker of ["./crash-worker.ts", "./hunt-worker.ts"]) {
+		await refusedWorker(new URL(worker, import.meta.url), cwd, [outside]);
+	}
+	assert.deepEqual(readdirSync(cwd), []);
+	assert.deepEqual(readdirSync(outside), []);
+});
+
+test("recovery workers reject unrelated, nonprivate and reused directories", async (t) => {
+	const worker = new URL("./hunt-worker.ts", import.meta.url);
+	const unrelated = sandbox(t);
+	await refusedWorker(worker, unrelated);
+	assert.deepEqual(readdirSync(unrelated), []);
+	const root = createRecoveryRoot(t);
+	chmodSync(root, 0o755);
+	await refusedWorker(worker, root);
+	chmodSync(root, 0o700);
+	writeFileSync(join(root, "existing"), "protected");
+	await refusedWorker(worker, root);
+	assert.deepEqual(readdirSync(root), ["existing"]);
+});
+
 const identity: Identity = {
 	mode: "offline",
 	runId: "ok",

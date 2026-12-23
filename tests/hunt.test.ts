@@ -1,18 +1,17 @@
 import assert from "node:assert/strict";
 import { fork, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { benchmarks } from "../src/contracts.ts";
 import type { Execute } from "../src/docker.ts";
 import { hunt } from "../src/schedule.ts";
 import { verify } from "../src/verify.ts";
+import { createRecoveryRoot } from "./recovery-root.ts";
 
 function setup(t: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), "detectra-hunt-test-"));
-	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const root = createRecoveryRoot(t);
 	return { root, runId: "resume", seed: 35, rounds: 2, size: 2 };
 }
 
@@ -30,13 +29,15 @@ test("SIGKILL mid-batch reuses committed agents and calls; projections are idemp
 	timeout: 120000,
 }, async (t) => {
 	const options = setup(t);
-	const child = fork(new URL("./hunt-worker.ts", import.meta.url), [
-		options.root,
-	]);
+	const child = fork(new URL("./hunt-worker.ts", import.meta.url), {
+		cwd: options.root,
+	});
 	t.after(() => {
 		if (child.exitCode === null && !child.signalCode) child.kill("SIGKILL");
 	});
 	assert.deepEqual(await once(child, "exit"), [null, "SIGKILL"]);
+	const dir = join(options.root, "simulation", "resume");
+	assert.ok(statSync(join(dir, "state.sqlite")).isFile());
 	const calls: string[] = [];
 	const result = await hunt(options, (name, n) => {
 		calls.push(`${name}:${n}`);
@@ -60,7 +61,6 @@ test("SIGKILL mid-batch reuses committed agents and calls; projections are idemp
 		row.batch.inputs.map((n) => `${row.batch.name}:${n}`),
 	);
 	assert.equal(new Set(cases).size, cases.length);
-	const dir = join(options.root, "simulation", "resume");
 	const regression = result.regressions[0];
 	assert.ok(regression);
 	const file = join(dir, regression);

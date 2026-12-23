@@ -1,16 +1,15 @@
 import assert from "node:assert/strict";
 import { fork } from "node:child_process";
 import { once } from "node:events";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { provider } from "../src/agents.ts";
 import { run } from "../src/workflow.ts";
+import { createRecoveryRoot } from "./recovery-root.ts";
 
 function setup(t: TestContext) {
-	const root = mkdtempSync(join(tmpdir(), "detectra-test-"));
-	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const root = createRecoveryRoot(t);
 	return { repo: "examples/night_depot", runId: "recovery", root };
 }
 
@@ -25,9 +24,9 @@ test("SIGKILL in Architect preserves Scout and retries only unfinished work", {
 	timeout: 120000,
 }, async (t) => {
 	const options = setup(t);
-	const child = fork(new URL("./crash-worker.ts", import.meta.url), [
-		options.root,
-	]);
+	const child = fork(new URL("./crash-worker.ts", import.meta.url), {
+		cwd: options.root,
+	});
 	t.after(() => {
 		if (child.exitCode === null && !child.signalCode) child.kill("SIGKILL");
 	});
@@ -47,6 +46,7 @@ test("SIGKILL in Architect preserves Scout and retries only unfinished work", {
 			return offline.generate(request);
 		},
 	});
+	assert.equal(report.dir, join(options.root, "offline", "recovery"));
 	assert.deepEqual(calls, ["architect"]);
 	assert.deepEqual(
 		report.targets.map((target) => target.focus),

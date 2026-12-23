@@ -1,7 +1,7 @@
 import { hunt } from "../src/schedule.ts";
+import { workerRoot } from "./recovery-root.ts";
 
-const root = process.argv[2];
-if (!root) throw new Error("Temporary directory required");
+const root = workerRoot();
 await hunt(
 	{ root, runId: "resume", seed: 35, rounds: 2, size: 2 },
 	(name, n) => {
