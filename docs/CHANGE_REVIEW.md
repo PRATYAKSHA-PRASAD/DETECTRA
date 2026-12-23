@@ -41,3 +41,5 @@ In [PR #1](https://github.com/PRATYAKSHA-PRASAD/DETECTRA/pull/1), Omega run `run
 The next review of `a61ef37` flagged ambiguity between branch and tag names. The worker now resolves `refs/remotes/origin/main` explicitly and compares the actual commit IDs.
 
 Tirion held `b452c0f` because a submodule reference would show only a commit ID. The worker now checks Git file modes and rejects links and non-text changes before asking for approval.
+
+The follow-up review of `ff99007` caught the case where an existing Git LFS pointer changes but its header stays the same. The checks cover context and object ID lines as well. External file contents are outside this text-only review.

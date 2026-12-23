@@ -135,6 +135,8 @@ test("mixed metadata, gitlinks, symlinks and LFS pointers never reach the model"
 		"diff --git a/x b/x\nnew file mode 160000\n@@ -0,0 +1 @@\n+Subproject commit a\n",
 		"diff --git a/x b/x\nindex a..b 120000\n@@ -1 +1 @@\n+target\n",
 		"+version https://git-lfs.github.com/spec/v1\n",
+		" version https://git-lfs.github.com/spec/v1\n-oid sha256:a\n+oid sha256:b\n",
+		"+oid sha256:c\n",
 	]) {
 		await assert.rejects(reviewPatch(patch + extra, head, async () => ""));
 	}

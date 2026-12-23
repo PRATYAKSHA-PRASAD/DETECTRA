@@ -55,6 +55,7 @@ export function snapshot(read = git) {
 		"--no-renames",
 		"--binary",
 		"--full-index",
+		"--unified=5",
 		"--no-color",
 		"--submodule=short",
 		"--ignore-submodules=none",

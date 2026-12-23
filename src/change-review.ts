@@ -38,7 +38,9 @@ export async function reviewPatch(
 					/^(?:index \S+|(?:new file|deleted file|old|new) mode) (?:160000|120000)$/m.test(
 						file,
 					) ||
-					/^[+]version https:\/\/git-lfs.github.com\/spec\/v1$/m.test(file),
+					/^[ +-](?:version https:\/\/(?:git-lfs\.github\.com|hawser\.github\.com)\/spec\/v1|oid sha256:)/m.test(
+						file,
+					),
 			)
 	) {
 		throw new Error("Expected a nonempty unified Git patch");
