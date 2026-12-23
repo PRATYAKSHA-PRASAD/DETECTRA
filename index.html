@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0a0c0e"><title>Detectra — Night Depot morning report</title><meta name="description" content="Explore the 39,420 cases Detectra checked overnight, three reproducible failures and a separate Docker restart."><link rel="icon" href="mark.svg"><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<body>
+<header><div class="wrap"><a class="brand" href="#report"><img width="33" height="33" src="mark.svg" alt="">Detectra</a>
+<nav aria-label="Report"><a href="#report">Overview</a><a href="#findings">Findings</a><a href="#timeline">Run log</a><a href="#recovery">Recovery</a><a href="#review">Verification</a></nav>
+<a class="repo" href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA">GitHub ↗</a></div></header>
+<main class="wrap" id="report">
+<div class="hero"><canvas id="sun" aria-hidden="true"></canvas><div class="heroText"><div class="micro"><span class="led"></span> RUN COMPLETE &nbsp; / &nbsp; NIGHT-01</div>
+<h1>Morning report<span>.</span></h1>
+<p>Detectra found three bugs in Night Depot. Start with checkout. A single missed discount cost the shopper $5 in our test.</p>
+<div class="actions"><button class="primary" id="watch" style="display:none"><span>▶</span> Watch demo <small>02:44</small></button><a class="outline" href="#findings">Inspect findings ↓</a></div></div>
+<div class="stamp">23 DEC 2026 &nbsp; / &nbsp; 07:33 IST</div></div>
+<div class="stats">
+<div><label>Active time</label><b>6<em>h</em> 05<em>m</em> 09<em>s</em></b></div>
+<div><label>Cases checked</label><b>39,420</b></div>
+<div><label>Failing inputs</label><b>586</b></div>
+<div><label>Distinct defects</label><b>3 <em>of 3 seeded</em></b></div>
+<div><label>Controls flagged</label><b>0 <em>of 3</em></b></div></div>
+<aside class="handover"><div><label>Overnight</label><strong>2,460 batches finished</strong><p>38,834 matches. No inconclusive results. The agents saved tests and left the code untouched.</p></div><div><label>Fixed in a separate copy</label><strong>3 corrections · 9 checks passed</strong><p>A developer started the repair review afterwards. The original benchmark still fails.</p></div><div><label>Needs your attention</label><strong>Review before release</strong><p>Check the discount, postage rate and box count. A green quality gate leaves the decision to you.</p></div></aside>
+<div class="printline"><button id="print">Print one-page brief ↓</button></div><section id="findings"><div class="line"><div><div class="micro">01 &nbsp; / &nbsp; TRIAGE</div><h2>What went wrong?</h2></div><a class="link" href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/tree/main/docs/night-01">Morning brief ↗</a></div>
+<div class="printOnly"><h3>Three decisions for the morning</h3>
+<p>Checkout · 1 failure · The $50 basket should cost $45. Include the threshold in the discount. Check $49.99 and $50.01.</p>
+<p>Postage · 1 failure · A 500 g parcel costs $4.25 instead of $3.50. Keep 500 g at the base rate. Check 499 g and 501 g.</p>
+<p>Packing · 584 failures · Twelve items need one box, but the code requests two. Check exact multiples of 12, zero and the values on either side.</p>
+<h3>Evidence and limits</h3><p>23 Dec 2026, 01:27–07:33 IST · 9,844 events · 4,921 unique completions. The deterministic agents tested a pinned Python benchmark with three seeded defects. No customer orders were processed. A separate Docker restart preserved 12 tasks and finished with 37 unique completions.</p>
+<p>Review the tests and logs at github.com/PRATYAKSHA-PRASAD/DETECTRA/tree/main/docs</p></div><div class="cases"><div id="tabs" aria-label="Choose a defect"></div><article id="detail" aria-live="polite"></article></div>
+<p class="note">584 failures trace back to packing. Checkout comes first because a single missed discount caused the largest overcharge in these examples. All orders are synthetic.</p></section>
+<section id="timeline"><div class="line"><div><div class="micro">02 &nbsp; / &nbsp; NIGHT-01</div><h2>Six hours on the clock</h2></div><a class="link" href="timeline.csv" download>Download CSV ↓</a></div>
+<p>23 December 2026 · 01:27:57 to 07:33:05 IST. Select a bar to inspect a five-minute window. The final window covers the remaining seconds.</p>
+<article><div class="line"><strong>Task completions</strong><span class="mono" id="count">Loading log…</span></div><div id="bars"></div><div class="axis mono"><span>01:27</span><span>03:00</span><span>04:30</span><span>06:00</span><span>07:33 IST</span></div>
+<div class="line inspect"><button class="outline" id="prev" aria-label="Previous time window">←</button><span id="window" aria-live="polite"></span><button class="outline" id="next" aria-label="Next time window">→</button></div>
+<div class="line"><strong>Follow a batch</strong><select id="batches" aria-label="Choose a batch"></select></div><div id="trace"></div></article>
+<p class="note">The log records work and elapsed time. It alone cannot prove the absence of human input. <a href="run-summary.txt">View the original counts ↗</a></p>
+<h3>How the agents work together</h3><div class="flow" id="flow"></div><p class="note">Omega ran deterministic policies overnight. Docker executes only the pinned Python benchmark. Other supported Python repositories receive static plans. SQLite keeps completed work between restarts.</p></section>
+<section id="recovery"><div class="line"><div><div class="micro">03 &nbsp; / &nbsp; DEMO-01 · SEPARATE DOCKER RUN</div><h2>Pull the plug</h2></div><a class="link" href="events.jsonl" download>Recovery log ↓</a></div>
+<p>Replay the recorded events from a live interruption. The video shows the process being killed. The log labels the restart “manual or unknown”.</p>
+<article><div class="line"><strong id="phase">Recovery evidence</strong><span id="recoverTime" class="mono"></span></div><div id="ticks"></div>
+<div class="line"><span id="tally"></span><button class="primary" id="replay">↻ Replay log</button></div>
+<p id="restart"></p><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/tree/main/docs/demo-01">Verify the checksum and counts ↗</a>
+<details><summary>Try a fresh interruption locally</summary><p>Use the <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#docker-benchmark">Docker prerequisites</a> and a new run ID. In a test terminal, run the first command. After several tasks finish, interrupt it with Ctrl+C. Repeat the first command with the same ID, then run the second to check the results. Keep this separate from night-01.</p><pre>npm run hunt -- --id retry-example --seed 42 --rounds 3 --size 4
+npm run verify:run -- --id retry-example</pre></details></article></section>
+<section id="review"><div class="line"><div><div class="micro">04 &nbsp; / &nbsp; DEVELOPER-STARTED FOLLOW-UP</div><h2>What changed?</h2></div><a class="link" href="https://sonarcloud.io/dashboard?id=PRATYAKSHA-PRASAD_DETECTRA">SonarCloud ↗</a></div>
+<div class="review"><article><label>01 / Proposer</label><h3>Choose a fix</h3><p>Omega asks Tirion to pick one of two pre-written formulas for each bug. Only those choices can reach a separate copy.</p><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/blob/main/docs/night-01/proposal.json">Read the proposal ↗</a></article>
+<article><label>02 / Verifier</label><h3 id="nine">Test the copy</h3><p>Each boundary and its neighbours ran in Docker against an independent reference. The original failures remain reproducible.</p><a href="validation.json">Inspect observations ↗</a></article>
+<article><label>03 / Gatekeeper</label><h3>Human review</h3><p>SonarCloud passed on <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA/commit/5aa9d56">5aa9d56</a> with security A on new code. Gatekeeper matched the revision. It cannot approve a merge.</p><a href="https://sonarcloud.io/api/qualitygates/project_status?analysisId=0dfda6aa-be73-4fc6-84b1-3de8b63245c6">Check this analysis ↗</a></article></div>
+<p class="note">Tirion was the primary coding agent. <a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#how-the-work-was-checked">Trace all nine security findings to their fixes ↗</a></p></section>
+<footer class="line"><div>Detectra · Pratyaksha Prasad<br>The Sleepless Semicolon / Night Shift 2026<br>ChatGPT and Codex assisted. Claude reviewed the design and edited an earlier demo. This cut uses synthetic narration.</div><a href="https://github.com/PRATYAKSHA-PRASAD/DETECTRA#quick-start">Run Detectra locally ↗</a></footer></main>
+<dialog><div class="line"><strong>Detectra · Project walkthrough</strong><button class="outline" id="close" aria-label="Close video">✕</button></div><video playsinline controls preload="none" src="demo.mp4"></video><div id="chapters"></div><small>Recorded demonstrations with synthetic narration. Waiting time shortened. <a href="demo.mp4">Open MP4 ↗</a> · <a href="captions.srt">Captions ↓</a></small></dialog>
+</body></html>

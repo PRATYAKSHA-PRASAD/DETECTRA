@@ -1,0 +1,78 @@
+{"timestamp":"2026-12-23T10:26:55.124Z","event":"started","task":"hunt","summary":"Starting docker with seed 42","activeMs":0.18386899999995876}
+{"timestamp":"2026-12-23T10:26:55.142Z","event":"started","task":"planning","summary":"Started planning","activeMs":17.206858999999895,"attempt":1}
+{"timestamp":"2026-12-23T10:26:55.877Z","event":"completed","task":"planning","summary":"Committed planning","activeMs":735.6350000000002,"attempt":1}
+{"timestamp":"2026-12-23T10:26:55.894Z","event":"started","task":"challenger:0:cartons","summary":"Started challenger:0:cartons","activeMs":16.985619000000042,"attempt":1}
+{"timestamp":"2026-12-23T10:26:55.933Z","event":"completed","task":"challenger:0:cartons","summary":"Committed challenger:0:cartons: seed 42, 15 unique inputs","activeMs":38.906809999999496,"attempt":1}
+{"timestamp":"2026-12-23T10:26:55.951Z","event":"started","task":"investigator:0:cartons","summary":"Started investigator:0:cartons","activeMs":17.507990000000063,"attempt":1}
+{"timestamp":"2026-12-23T10:27:04.815Z","event":"completed","task":"investigator:0:cartons","summary":"Committed investigator:0:cartons","activeMs":8864.215732,"attempt":1}
+{"timestamp":"2026-12-23T10:27:04.834Z","event":"started","task":"challenger:0:cartons_faulty","summary":"Started challenger:0:cartons_faulty","activeMs":19.157156999999643,"attempt":1}
+{"timestamp":"2026-12-23T10:27:04.860Z","event":"completed","task":"challenger:0:cartons_faulty","summary":"Committed challenger:0:cartons_faulty: seed 43, 15 unique inputs","activeMs":25.619542000000365,"attempt":1}
+{"timestamp":"2026-12-23T10:27:04.878Z","event":"started","task":"investigator:0:cartons_faulty","summary":"Started investigator:0:cartons_faulty","activeMs":18.05191299999933,"attempt":1}
+{"timestamp":"2026-12-23T10:27:26.276Z","event":"completed","task":"investigator:0:cartons_faulty","summary":"Committed investigator:0:cartons_faulty","activeMs":21397.972781999997,"attempt":1}
+{"timestamp":"2026-12-23T10:27:26.299Z","event":"started","task":"challenger:0:postage","summary":"Started challenger:0:postage","activeMs":23.726023000002897,"attempt":1}
+{"timestamp":"2026-12-23T10:27:26.327Z","event":"completed","task":"challenger:0:postage","summary":"Committed challenger:0:postage: seed 44, 14 unique inputs","activeMs":27.161927000001015,"attempt":1}
+{"timestamp":"2026-12-23T10:27:26.344Z","event":"started","task":"investigator:0:postage","summary":"Started investigator:0:postage","activeMs":16.939337999996496,"attempt":1}
+{"timestamp":"2026-12-23T10:27:34.192Z","event":"completed","task":"investigator:0:postage","summary":"Committed investigator:0:postage","activeMs":7848.422463000003,"attempt":1}
+{"timestamp":"2026-12-23T10:27:34.210Z","event":"started","task":"challenger:0:postage_faulty","summary":"Started challenger:0:postage_faulty","activeMs":17.995025000003807,"attempt":1}
+{"timestamp":"2026-12-23T10:27:34.235Z","event":"completed","task":"challenger:0:postage_faulty","summary":"Committed challenger:0:postage_faulty: seed 45, 14 unique inputs","activeMs":25.061788999999408,"attempt":1}
+{"timestamp":"2026-12-23T10:27:34.254Z","event":"started","task":"investigator:0:postage_faulty","summary":"Started investigator:0:postage_faulty","activeMs":18.556846999999834,"attempt":1}
+{"timestamp":"2026-12-23T10:27:50.054Z","event":"completed","task":"investigator:0:postage_faulty","summary":"Committed investigator:0:postage_faulty","activeMs":15800.684999999998,"attempt":1}
+{"timestamp":"2026-12-23T10:27:50.072Z","event":"started","task":"challenger:0:checkout","summary":"Started challenger:0:checkout","activeMs":18.245255000001634,"attempt":1}
+{"timestamp":"2026-12-23T10:27:50.097Z","event":"completed","task":"challenger:0:checkout","summary":"Committed challenger:0:checkout: seed 46, 13 unique inputs","activeMs":24.13633000000118,"attempt":1}
+{"timestamp":"2026-12-23T10:27:50.113Z","event":"started","task":"investigator:0:checkout","summary":"Started investigator:0:checkout","activeMs":16.541018999996595,"attempt":1}
+{"timestamp":"2026-12-23T10:27:57.381Z","event":"completed","task":"investigator:0:checkout","summary":"Committed investigator:0:checkout","activeMs":7268.016307999998,"attempt":1}
+{"timestamp":"2026-12-23T10:27:57.401Z","event":"started","task":"challenger:0:checkout_faulty","summary":"Started challenger:0:checkout_faulty","activeMs":19.6386940000084,"attempt":1}
+{"timestamp":"2026-12-23T10:27:57.434Z","event":"completed","task":"challenger:0:checkout_faulty","summary":"Committed challenger:0:checkout_faulty: seed 47, 13 unique inputs","activeMs":32.75223699999333,"attempt":1}
+{"timestamp":"2026-12-23T10:27:57.454Z","event":"started","task":"investigator:0:checkout_faulty","summary":"Started investigator:0:checkout_faulty","activeMs":20.060505000001285,"attempt":1}
+{"recovery":"manual-or-unknown","timestamp":"2026-12-23T10:28:45.114Z","event":"recovered","task":"hunt","summary":"manual-or-unknown restart; reusing committed tasks and calls","activeMs":0.29947900000024674}
+{"timestamp":"2026-12-23T10:28:45.132Z","event":"started","task":"investigator:0:checkout_faulty","summary":"Started investigator:0:checkout_faulty","activeMs":17.20060599999988,"attempt":1}
+{"timestamp":"2026-12-23T10:28:56.136Z","event":"completed","task":"investigator:0:checkout_faulty","summary":"Committed investigator:0:checkout_faulty","activeMs":11004.531419,"attempt":1}
+{"timestamp":"2026-12-23T10:28:56.154Z","event":"started","task":"challenger:1:cartons","summary":"Started challenger:1:cartons","activeMs":18.388703999999052,"attempt":1}
+{"timestamp":"2026-12-23T10:28:56.179Z","event":"completed","task":"challenger:1:cartons","summary":"Committed challenger:1:cartons: seed 2654435803, 4 unique inputs","activeMs":24.80503099999987,"attempt":1}
+{"timestamp":"2026-12-23T10:28:56.197Z","event":"started","task":"investigator:1:cartons","summary":"Started investigator:1:cartons","activeMs":17.48946800000158,"attempt":1}
+{"timestamp":"2026-12-23T10:28:58.406Z","event":"completed","task":"investigator:1:cartons","summary":"Committed investigator:1:cartons","activeMs":2209.308703999999,"attempt":1}
+{"timestamp":"2026-12-23T10:28:58.423Z","event":"started","task":"challenger:1:cartons_faulty","summary":"Started challenger:1:cartons_faulty","activeMs":17.030577999999878,"attempt":1}
+{"timestamp":"2026-12-23T10:28:58.446Z","event":"completed","task":"challenger:1:cartons_faulty","summary":"Committed challenger:1:cartons_faulty: seed 2654435804, 4 unique inputs","activeMs":22.417632000000594,"attempt":1}
+{"timestamp":"2026-12-23T10:28:58.462Z","event":"started","task":"investigator:1:cartons_faulty","summary":"Started investigator:1:cartons_faulty","activeMs":16.50680900000043,"attempt":1}
+{"timestamp":"2026-12-23T10:29:00.553Z","event":"completed","task":"investigator:1:cartons_faulty","summary":"Committed investigator:1:cartons_faulty","activeMs":2091.324250999998,"attempt":1}
+{"timestamp":"2026-12-23T10:29:00.570Z","event":"started","task":"challenger:1:postage","summary":"Started challenger:1:postage","activeMs":16.322745000001305,"attempt":1}
+{"timestamp":"2026-12-23T10:29:00.592Z","event":"completed","task":"challenger:1:postage","summary":"Committed challenger:1:postage: seed 2654435805, 4 unique inputs","activeMs":22.40672099999938,"attempt":1}
+{"timestamp":"2026-12-23T10:29:00.608Z","event":"started","task":"investigator:1:postage","summary":"Started investigator:1:postage","activeMs":16.250221999998757,"attempt":1}
+{"timestamp":"2026-12-23T10:29:02.707Z","event":"completed","task":"investigator:1:postage","summary":"Committed investigator:1:postage","activeMs":2099.123082000002,"attempt":1}
+{"timestamp":"2026-12-23T10:29:02.724Z","event":"started","task":"challenger:1:postage_faulty","summary":"Started challenger:1:postage_faulty","activeMs":16.781662000001234,"attempt":1}
+{"timestamp":"2026-12-23T10:29:02.748Z","event":"completed","task":"challenger:1:postage_faulty","summary":"Committed challenger:1:postage_faulty: seed 2654435806, 4 unique inputs","activeMs":24.103400999996666,"attempt":1}
+{"timestamp":"2026-12-23T10:29:02.765Z","event":"started","task":"investigator:1:postage_faulty","summary":"Started investigator:1:postage_faulty","activeMs":16.895377000000735,"attempt":1}
+{"timestamp":"2026-12-23T10:29:04.989Z","event":"completed","task":"investigator:1:postage_faulty","summary":"Committed investigator:1:postage_faulty","activeMs":2223.3320870000025,"attempt":1}
+{"timestamp":"2026-12-23T10:29:05.005Z","event":"started","task":"challenger:1:checkout","summary":"Started challenger:1:checkout","activeMs":16.64390899999853,"attempt":1}
+{"timestamp":"2026-12-23T10:29:05.028Z","event":"completed","task":"challenger:1:checkout","summary":"Committed challenger:1:checkout: seed 2654435807, 4 unique inputs","activeMs":22.630816000000777,"attempt":1}
+{"timestamp":"2026-12-23T10:29:05.044Z","event":"started","task":"investigator:1:checkout","summary":"Started investigator:1:checkout","activeMs":16.638339000000997,"attempt":1}
+{"timestamp":"2026-12-23T10:29:07.371Z","event":"completed","task":"investigator:1:checkout","summary":"Committed investigator:1:checkout","activeMs":2326.467462999997,"attempt":1}
+{"timestamp":"2026-12-23T10:29:07.387Z","event":"started","task":"challenger:1:checkout_faulty","summary":"Started challenger:1:checkout_faulty","activeMs":16.30921500000113,"attempt":1}
+{"timestamp":"2026-12-23T10:29:07.409Z","event":"completed","task":"challenger:1:checkout_faulty","summary":"Committed challenger:1:checkout_faulty: seed 2654435808, 4 unique inputs","activeMs":21.276707000000897,"attempt":1}
+{"timestamp":"2026-12-23T10:29:07.425Z","event":"started","task":"investigator:1:checkout_faulty","summary":"Started investigator:1:checkout_faulty","activeMs":16.818874000000505,"attempt":1}
+{"timestamp":"2026-12-23T10:29:09.442Z","event":"completed","task":"investigator:1:checkout_faulty","summary":"Committed investigator:1:checkout_faulty","activeMs":2017.0599889999976,"attempt":1}
+{"timestamp":"2026-12-23T10:29:09.459Z","event":"started","task":"challenger:2:cartons","summary":"Started challenger:2:cartons","activeMs":17.042623000001186,"attempt":1}
+{"timestamp":"2026-12-23T10:29:09.480Z","event":"completed","task":"challenger:2:cartons","summary":"Committed challenger:2:cartons: seed 1013904268, 4 unique inputs","activeMs":20.079839999998512,"attempt":1}
+{"timestamp":"2026-12-23T10:29:09.496Z","event":"started","task":"investigator:2:cartons","summary":"Started investigator:2:cartons","activeMs":16.543711000002077,"attempt":1}
+{"timestamp":"2026-12-23T10:29:11.751Z","event":"completed","task":"investigator:2:cartons","summary":"Committed investigator:2:cartons","activeMs":2254.937848999998,"attempt":1}
+{"timestamp":"2026-12-23T10:29:11.767Z","event":"started","task":"challenger:2:cartons_faulty","summary":"Started challenger:2:cartons_faulty","activeMs":16.458668999999645,"attempt":1}
+{"timestamp":"2026-12-23T10:29:11.788Z","event":"completed","task":"challenger:2:cartons_faulty","summary":"Committed challenger:2:cartons_faulty: seed 1013904269, 4 unique inputs","activeMs":20.32466000000204,"attempt":1}
+{"timestamp":"2026-12-23T10:29:11.806Z","event":"started","task":"investigator:2:cartons_faulty","summary":"Started investigator:2:cartons_faulty","activeMs":17.956552999999985,"attempt":1}
+{"timestamp":"2026-12-23T10:29:13.964Z","event":"completed","task":"investigator:2:cartons_faulty","summary":"Committed investigator:2:cartons_faulty","activeMs":2158.0077089999977,"attempt":1}
+{"timestamp":"2026-12-23T10:29:13.979Z","event":"started","task":"challenger:2:postage","summary":"Started challenger:2:postage","activeMs":14.95630600000004,"attempt":1}
+{"timestamp":"2026-12-23T10:29:14.001Z","event":"completed","task":"challenger:2:postage","summary":"Committed challenger:2:postage: seed 1013904270, 4 unique inputs","activeMs":22.665172000000894,"attempt":1}
+{"timestamp":"2026-12-23T10:29:14.018Z","event":"started","task":"investigator:2:postage","summary":"Started investigator:2:postage","activeMs":16.550223000002006,"attempt":1}
+{"timestamp":"2026-12-23T10:29:16.024Z","event":"completed","task":"investigator:2:postage","summary":"Committed investigator:2:postage","activeMs":2005.640247999996,"attempt":1}
+{"timestamp":"2026-12-23T10:29:16.041Z","event":"started","task":"challenger:2:postage_faulty","summary":"Started challenger:2:postage_faulty","activeMs":17.61613600000419,"attempt":1}
+{"timestamp":"2026-12-23T10:29:16.064Z","event":"completed","task":"challenger:2:postage_faulty","summary":"Committed challenger:2:postage_faulty: seed 1013904271, 4 unique inputs","activeMs":23.20665000000008,"attempt":1}
+{"timestamp":"2026-12-23T10:29:16.080Z","event":"started","task":"investigator:2:postage_faulty","summary":"Started investigator:2:postage_faulty","activeMs":15.866423999999824,"attempt":1}
+{"timestamp":"2026-12-23T10:29:18.130Z","event":"completed","task":"investigator:2:postage_faulty","summary":"Committed investigator:2:postage_faulty","activeMs":2049.427733999997,"attempt":1}
+{"timestamp":"2026-12-23T10:29:18.145Z","event":"started","task":"challenger:2:checkout","summary":"Started challenger:2:checkout","activeMs":15.526910000000498,"attempt":1}
+{"timestamp":"2026-12-23T10:29:18.166Z","event":"completed","task":"challenger:2:checkout","summary":"Committed challenger:2:checkout: seed 1013904272, 4 unique inputs","activeMs":21.012739999998303,"attempt":1}
+{"timestamp":"2026-12-23T10:29:18.182Z","event":"started","task":"investigator:2:checkout","summary":"Started investigator:2:checkout","activeMs":15.64930699999968,"attempt":1}
+{"timestamp":"2026-12-23T10:29:20.222Z","event":"completed","task":"investigator:2:checkout","summary":"Committed investigator:2:checkout","activeMs":2040.598926000006,"attempt":1}
+{"timestamp":"2026-12-23T10:29:20.239Z","event":"started","task":"challenger:2:checkout_faulty","summary":"Started challenger:2:checkout_faulty","activeMs":16.852360999997472,"attempt":1}
+{"timestamp":"2026-12-23T10:29:20.260Z","event":"completed","task":"challenger:2:checkout_faulty","summary":"Committed challenger:2:checkout_faulty: seed 1013904273, 4 unique inputs","activeMs":20.54126499999984,"attempt":1}
+{"timestamp":"2026-12-23T10:29:20.277Z","event":"started","task":"investigator:2:checkout_faulty","summary":"Started investigator:2:checkout_faulty","activeMs":17.200036000002,"attempt":1}
+{"timestamp":"2026-12-23T10:29:22.329Z","event":"completed","task":"investigator:2:checkout_faulty","summary":"Committed investigator:2:checkout_faulty","activeMs":2051.7217269999965,"attempt":1}
+{"timestamp":"2026-12-23T10:29:22.345Z","event":"finished","task":"finished","summary":"Committed 18 batches; 181 calls","activeMs":16.39701100000093,"attempt":1}
