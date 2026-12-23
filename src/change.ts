@@ -4,8 +4,14 @@ import { reviewPatch } from "./change-review.ts";
 import { step } from "./omega-step.ts";
 import { askTirion } from "./review-candidate.ts";
 
+export function decodeGit(bytes: Uint8Array) {
+	return new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(
+		bytes,
+	);
+}
+
 function git(...args: string[]) {
-	return new TextDecoder("utf-8", { fatal: true }).decode(
+	return decodeGit(
 		execFileSync("/usr/bin/git", ["--no-replace-objects", ...args], {
 			cwd: fileURLToPath(new URL("../", import.meta.url)),
 			shell: false,

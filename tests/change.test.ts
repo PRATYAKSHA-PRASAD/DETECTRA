@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { reviewChange, snapshot, supportedPath } from "../src/change.ts";
+import {
+	decodeGit,
+	reviewChange,
+	snapshot,
+	supportedPath,
+} from "../src/change.ts";
 import { reviewPatch } from "../src/change-review.ts";
 
 const base = "a".repeat(40);
@@ -161,4 +166,11 @@ test("only explicit reviewable project files can change", () => {
 		".github/workflows/check.yml",
 	])
 		assert.ok(supportedPath(name));
+});
+
+test("Git decoding preserves leading BOM and rejects invalid UTF-8", () => {
+	const path = "\uFEFFsrc/change.ts";
+	assert.equal(decodeGit(Buffer.from(path)), path);
+	assert.equal(supportedPath(decodeGit(Buffer.from(path))), false);
+	assert.throws(() => decodeGit(Uint8Array.of(255)));
 });
