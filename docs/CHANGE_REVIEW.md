@@ -43,3 +43,4 @@ The next review of `a61ef37` flagged ambiguity between branch and tag names. The
 Tirion held `b452c0f` because a submodule reference would show only a commit ID. The worker now checks Git file modes and rejects links and non-text changes before asking for approval.
 
 The follow-up review of `ff99007` caught the case where an existing Git LFS pointer changes but its header stays the same. The checks cover context and object ID lines as well. External file contents are outside this text-only review.
+\nThe review of `b25602c` identified changes to Git attributes as another source of hidden content. Only the explicit project text paths in `supportedPath` are accepted. A change to Git attributes, hidden files or unknown paths cannot receive a PASS through this reviewer.\n

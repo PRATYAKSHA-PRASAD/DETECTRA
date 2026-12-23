@@ -15,6 +15,29 @@ function git(...args: string[]) {
 	);
 }
 
+// Explicit public source and documentation scope. Exclude hidden paths,
+// attributes, filters and repository metadata regardless of patch contents.
+export function supportedPath(name: string) {
+	if (name === ".github/workflows/check.yml") return true;
+	if (
+		!/^[A-Za-z0-9_./-]+$/.test(name) ||
+		name.split("/").some((part) => !part || part.startsWith("."))
+	)
+		return false;
+	return (
+		[
+			"README.md",
+			"LICENSE",
+			"ARCHITECTURE.md",
+			"package.json",
+			"package-lock.json",
+			"tsconfig.json",
+		].includes(name) ||
+		(/^(src|tests|docs|examples)\//.test(name) &&
+			/\.(ts|md|py|json|txt|csv|jsonl)$/.test(name))
+	);
+}
+
 export function snapshot(read = git) {
 	if (read("status", "--porcelain", "--untracked-files=normal").trim())
 		throw Error("Dirty checkout");
@@ -28,6 +51,21 @@ export function snapshot(read = git) {
 	)
 		throw Error("Update from main before review");
 	// Refuse gitlinks and symlinks by Git mode, independently of display settings.
+	const names = read(
+		"diff",
+		"--name-only",
+		"-z",
+		"--no-renames",
+		"--ignore-submodules=none",
+		base,
+		head,
+		"--",
+	);
+	if (
+		!names.endsWith("\0") ||
+		!names.slice(0, -1).split("\0").every(supportedPath)
+	)
+		throw Error("Unsupported change path");
 	const modes = read(
 		"diff",
 		"--raw",

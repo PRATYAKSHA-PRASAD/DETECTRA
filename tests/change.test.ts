@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { reviewChange, snapshot } from "../src/change.ts";
+import { reviewChange, snapshot, supportedPath } from "../src/change.ts";
 import { reviewPatch } from "../src/change-review.ts";
 
 const base = "a".repeat(40);
@@ -82,6 +82,7 @@ test("reject changes that cannot be fully reviewed", async () => {
 
 test("only a clean branch with current main as ancestor has a review snapshot", () => {
 	const read = (cmd: string, arg?: string, ref?: string) => {
+		if (arg === "--name-only") return "src/feature.ts\0";
 		if (arg === "--raw") return ":100644 100644 123abcd 123abce M\\tfile";
 		if (cmd === "status") return "";
 		if (cmd === "rev-parse") {
@@ -140,4 +141,24 @@ test("mixed metadata, gitlinks, symlinks and LFS pointers never reach the model"
 	]) {
 		await assert.rejects(reviewPatch(patch + extra, head, async () => ""));
 	}
+});
+
+test("only explicit reviewable project files can change", () => {
+	for (const name of [
+		".gitattributes",
+		"src/.gitattributes",
+		"src/.hidden/file.ts",
+		"docs/../secret.txt",
+		"docs/a.bin",
+		"src/a.ts\\n",
+		"outside/a.py",
+	])
+		assert.equal(supportedPath(name), false);
+	for (const name of [
+		"README.md",
+		"src/change.ts",
+		"docs/CHANGE_REVIEW.md",
+		".github/workflows/check.yml",
+	])
+		assert.ok(supportedPath(name));
 });
