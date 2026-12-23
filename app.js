@@ -28,9 +28,9 @@ function draw(){
 }
 draw();window.addEventListener('resize',draw);
 const items=[
- ['Checkout','Missed discount','The discount starts one cent late','$50.00','$50.00','$45.00','checkout',5000,'Apply the 10% discount at exactly $50. Check $49.99 and $50.01 too.',4500,'M2 3h3l3 13h11l3-9H6 M10 20h.1 M18 20h.1'],
- ['Postage','Extra shipping charge','A 500 g parcel costs 75¢ too much','500 g','$4.25','$3.50','postage',500,'Keep the base price through 500 g. Check 499 g and 501 g on either side.',350,'M2 5h12v12H2z M14 9h4l4 5v3h-8 M6 19h.1 M18 19h.1'],
- ['Packing','Unneeded second box','A full carton triggers an extra box','12 items','2 boxes','1 box','cartons',12,'Check exact multiples of 12. Try 11 and 13 items, then verify that zero needs no boxes.',1,'M2 7l10-5 10 5v11l-10 5-10-5z M2 7l10 5 10-5 M12 12v11 M7 4.5l10 5']];
+ ['Checkout','Missed discount','The $5 bug that almost got away','$50.00','$50.00','$45.00','checkout',5000,'Spend exactly $50 and the discount disappears. Include $50 in the offer, then check one cent either way.',4500,'M2 3h3l3 13h11l3-9H6 M10 20h.1 M18 20h.1'],
+ ['Postage','Extra shipping charge','The parcel that gained 75¢','500 g','$4.25','$3.50','postage',500,'At exactly 500 g, the scale thinks we owe another 75¢. Keep the base rate through 500 g. Check 499 g and 501 g.',350,'M2 5h12v12H2z M14 9h4l4 5v3h-8 M6 19h.1 M18 19h.1'],
+ ['Packing','Unneeded second box','584 sightings of an empty box','12 items','2 boxes','1 box','cartons',12,'Twelve items fill one carton. The second one ships air. Check exact multiples of 12, then try zero, 11 and 13.',1,'M2 7l10-5 10 5v11l-10 5-10-5z M2 7l10 5 10-5 M12 12v11 M7 4.5l10 5']];
 let checks=[];
 function neighbour(fn){
  const a=checks.filter(x=>x.name===fn+'_faulty');
@@ -102,6 +102,8 @@ get('events.jsonl').then(recovery).catch(()=>{$('phase').textContent='Log unavai
 get('validation.json').then(s=>{const a=JSON.parse(s).verification.checks;checks=a;neighbour(items[[...$('tabs').children].findIndex(x=>x.getAttribute('aria-pressed')==='true')][6]);$('nine').textContent=a.filter(x=>x.verdict==='correct').length+' of '+a.length+' checks passed'}).catch(()=>{});
 const dialog=document.querySelector('dialog'),v=document.querySelector('video');
 $('watch').onclick=()=>{dialog.showModal();v.play().catch(()=>{})};$('close').onclick=()=>dialog.close();dialog.onclose=()=>v.pause();
+if(location.hash==='#demo' && $('watch').style.display!=='none')dialog.showModal();
 const chapters=[[0,'Intro'],[22,'Tirion'],[31,'Agents'],[58,'Overnight'],[81,'Dashboard'],[103,'Restart'],[128,'Security'],[138,'Review']];
 for(let [t,label] of chapters){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{v.currentTime=t;v.play()};$('chapters').append(b)}
 v.ontimeupdate=()=>[...$('chapters').children].forEach((b,i)=>b.classList.toggle('on',v.currentTime>=chapters[i][0]&&v.currentTime<(chapters[i+1]?.[0]??Infinity)));
+
