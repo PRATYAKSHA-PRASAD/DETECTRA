@@ -12,7 +12,7 @@ git merge --ff-only refs/remotes/origin/main
 git fetch --no-tags origin +refs/pull/1/head:refs/detectra/review
 ```
 
-Check that both refs match the full base and head IDs shown by GitHub. Run each command individually and stop on any error. Keep the checkout, refs, dependencies and Git configuration unchanged throughout review. Inspect the exact JSON-escaped patch locally with the same trusted snapshot function.
+Follow the required publication sequence below, starting with pending before any review. Check that both refs match the full base and head IDs shown by GitHub. Run each command individually and stop on any error. Keep the checkout, refs, dependencies and Git configuration unchanged throughout review. Inspect the exact JSON-escaped patch locally with the same trusted snapshot function.
 
 ```bash
 node --input-type=module -e 'import {snapshot} from "./src/change.ts"; process.stdout.write(JSON.stringify(snapshot()))'
@@ -27,13 +27,14 @@ Only after confirming the entire diff is public and safe to transmit, run `node 
 3. The maintainer checks the local Omega run ID, decision, base and head against the open pull request. Publish a status only for that reviewed head. If the result is HOLD, address the feedback on the branch and repeat. A new commit needs a new status.
 4. The main branch rules require a pull request, an up-to-date branch, `detectra/omega-tirion`, `Detectra tests` and `SonarCloud Code Analysis`. Check the actual GitHub merge box for enforcement. The Actions runner gets read-only repository access and no Tirion credentials.
 
-For maintainers with GitHub CLI, publish a reviewed PASS from a separate trusted shell. Use the full reviewed head and the Omega run ID, with no secrets or raw prompt in the description. The status records the maintainer’s attestation. It is not a cryptographic signature from Tirion. A writer able to set commit statuses must be trusted.
+### Required publication sequence
 
-```bash
-gh api --method POST "repos/PRATYAKSHA-PRASAD/DETECTRA/statuses/$REVIEWED_HEAD" \
-  -f state=success -f context=detectra/omega-tirion \
-  -f description="Tirion PASS via Omega $OMEGA_RUN_ID"
-```
+The reviewer is local. A trusted maintainer publishes statuses from a separate authenticated shell. This is a maintainer attestation, not an independently signed statement by Tirion. Repository writers with status permission and administrators who can edit branch rules are trusted. Never give the model credentials or run candidate code in this shell.
+
+- Use a single publisher. Serialize reviews for the same commit. First read the open PR's base and head directly from GitHub. Before **every** run, including retries on the same head, post `pending` under `detectra/omega-tirion` for that full head SHA. Confirm the latest status is pending before starting. This replaces any earlier success. If publishing fails, stop and do not merge.
+- Run the preview and review above. On any HOLD, exception, interrupted run, mismatch, timeout or invalid reply, publish `failure` in the same context on the original head. If publication fails, keep pending and retry the failure update before proceeding. A previous PASS must never stand for a rejected revision.
+- For PASS, inspect the reason and verify the local SHA-256 against the preview's decoded patch bytes, the run ID and the exact GitHub base and head again. Publish `success` only for that matching head. Include the Omega run ID in the status description. Recheck the latest status after publication.
+- Use the [GitHub commit status API](https://docs.github.com/en/rest/commits/statuses#create-a-commit-status) with the same target and context for all transitions. Never merge if a result is missing or the refs moved. Refresh and review again on a changed head. The merge must specify the reviewed head SHA and obey the branch protections.
 
 The local workflow does not publish, merge or change repository settings. After merge, [Gatekeeper](REVIEW.md) separately checks the latest main analysis against a clean checkout and the verified Python copy. That decision remains advisory. Earlier commits predate the pull request workflow.
 
