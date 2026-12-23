@@ -10,7 +10,10 @@ Use a dedicated trusted Linux clone of main with Node 22.18+, dependencies from 
 git fetch origin main
 git merge --ff-only origin/main
 git fetch origin +refs/pull/1/head:refs/detectra/review
-git diff --no-ext-diff --no-textconv HEAD refs/detectra/review
+# Preview the exact patch locally using the same trusted snapshot function.
+node --input-type=module -e 'import {snapshot} from "./src/change.ts"; process.stdout.write(JSON.stringify(snapshot()))'
+# Stop unless the entire JSON-escaped diff is public and safe to transmit.
+# Keep both refs, configuration and checkout unchanged during review.
 node src/change.ts
 ```
 
