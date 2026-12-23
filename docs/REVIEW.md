@@ -8,7 +8,7 @@
 | Verifier | Runs the proposed file in the isolated Docker executor against the reference at each failing input and its immediate neighbours. | [Nine actual observations](night-01/validation.json) |
 | Gatekeeper | Combines verification with the latest public SonarQube analysis snapshot. Requires a clean main checkout, the committed candidate, matching revision and analysis ID, a passing gate and new security rating A. | [Implementation](../src/review-gate.ts) and [negative tests](../tests/review.test.ts) |
 
-The three regression inputs were transcribed from [night-01](night-01/README.md). The fixed menu makes this a narrow repair experiment. Tirion chooses a remedy without permission to execute arbitrary model-generated Python. The Omega policies are deterministic. The result is advisory and never merges changes or modifies the benchmark.
+The three regression inputs were transcribed from [night-01](night-01/README.md). **Tirion chooses between two pre-written, valid corrections per failure.** For example, packing can use ceiling division or count the remainder. The [six formulas](../src/review-candidate.ts) are fixed in advance. This demonstrates handoff and verification. Open-ended repair is outside the experiment. The Omega policies are deterministic. The result is advisory and never merges changes or modifies the benchmark.
 
 ## Check the existing proposal
 

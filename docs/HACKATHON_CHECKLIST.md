@@ -1,23 +1,22 @@
 # Night Shift submission checklist
 
-[Event](https://www.wemakedevs.org/hackathons/nightshift) · [Official rules](https://www.wemakedevs.org/hackathons/nightshift/rules) · December 17, 2026, 12:01 AM to **December 23, 2026, 11:59 PM IST** (18:29 UTC close).
+[Event](https://www.wemakedevs.org/hackathons/nightshift) · [Rules](https://www.wemakedevs.org/hackathons/nightshift/rules) · Deadline 23 December 2026, 11:59 PM IST
 
-## Verified locally
+## Evidence available
 
-- [x] Tirion used as primary implementation agent. Keep session and development evidence; disclose other coding tools if used.
-- [x] Real cooperating Omega agents on an original sample project: Scout → Architect, verified with OpenAI OAuth; deterministic runs labeled separately.
-- [x] SQLite checkpoints, timestamped JSONL, resume and automated process-kill test. This test is not six-hour evidence.
-- [x] MIT license, README, architecture, handoff and ignored runtime/secret files.
-- [x] Local origin matches the supplied GitHub URL. Sonar organization/project configured; no gate change.
+- [x] [Public main revision](https://github.com/PRATYAKSHA-PRASAD/DETECTRA/commit/10b2ac8bb87a57addb2cd54b1634fc4735bc26a3), [MIT license](../LICENSE) and [architecture](../ARCHITECTURE.md).
+- [x] [Tool disclosure](../README.md#sonarqube-cloud-and-development) covers Tirion as primary implementer, assistance and synthetic narration.
+- [x] [Omega handoff and SQLite recovery](OPERATIONS.md) with [timestamped events](night-01/timeline.csv).
+- [x] [Six hours of recorded active Docker work](night-01/run-summary.txt), [original hashes](night-01/original-sha256.txt) and [morning brief with regression tests](night-01/README.md).
+- [x] [Separate live Docker interruption](demo-01/README.md) with one recovery and 37 unique completions.
+- [x] [Bounded repair proposal](night-01/proposal.json) and [nine isolated observations](night-01/validation.json).
+- [x] [Passing SonarCloud analysis for 10b2ac8](https://sonarcloud.io/api/qualitygates/project_status?analysisId=364ce169-7d67-4bf4-8efb-08b3aa1b2d3f) with security A on new code.
+- [x] Local demo under three minutes shows Tirion, the agent handoff, a live interruption, restart and duplicate count.
 
-## Outstanding before submission
+## Still to confirm
 
-- [ ] Each member registered, one team per person, at most four members. Confirm all work and the Sonar project were created in the event window. Use only authorized personal/sample code, never employer data or secrets.
-- [x] Initial `main` publication reported by the team (`72dcb31`, `05348b1`).
-- [ ] Review history and evidence for secrets. Confirm public visibility, license and eventual Phase 2 revision on GitHub.
-- [ ] Rerun the Docker and supervised checks in [operations](OPERATIONS.md) after changes. Preserve genuine inference evidence separately from deterministic processing.
-- [ ] Run analysis on `main` and save the real SonarQube Cloud event quality gate result. Do not change the gate. Check the submission requirements for evidence links.
-- [ ] Prepare useful sustained work, then obtain authorization for **six consecutive unattended hours** during the event. No idle padding, simulated time or fabricated results. Answering a question counts as intervention. Start well before December 23 at 5:59 PM IST to leave time for verification and submission.
-- [ ] Preserve original timestamped execution logs, genuine development evidence and a clear morning report separating confirmed defects from uncertain results. Review all artifacts for private data.
-- [ ] Record a genuine demo **≤3 minutes** showing Tirion, agents working, and a real interruption and restart without repeating completed tasks. Keep this separate from the uninterrupted evidence run. No staged demo.
-- [ ] Complete the feedback form and submit before the deadline. Record submission confirmation.
+- [ ] Confirm each member registered, team size and exclusivity, project creation dates, authorized code and absence of human intervention during the overnight run. Timestamps alone cannot attest to these.
+- [ ] Complete final history and privacy review, including the public video and any shared development evidence.
+- [ ] Publish the final documentation and a working video link. Check everything signed out.
+- [ ] Confirm the final main revision matches a passing SonarCloud analysis and rerun [Gatekeeper](REVIEW.md).
+- [ ] Complete participant feedback, submit by the deadline and retain the confirmation.
