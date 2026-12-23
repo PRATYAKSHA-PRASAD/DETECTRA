@@ -1,5 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
 import { reviewPatch } from "./change-review.ts";
 import { step } from "./omega-step.ts";
 import { askTirion } from "./review-candidate.ts";
@@ -13,7 +12,7 @@ export function decodeGit(bytes: Uint8Array) {
 function git(...args: string[]) {
 	return decodeGit(
 		execFileSync("/usr/bin/git", ["--no-replace-objects", ...args], {
-			cwd: fileURLToPath(new URL("../", import.meta.url)),
+			cwd: process.cwd(),
 			shell: false,
 			timeout: 15000,
 			maxBuffer: 65536,
@@ -48,7 +47,9 @@ export function snapshot(read = git) {
 	if (read("status", "--porcelain", "--untracked-files=normal").trim())
 		throw Error("Dirty checkout");
 	const base = read("rev-parse", "--verify", "refs/remotes/origin/main").trim();
-	const head = read("rev-parse", "--verify", "HEAD").trim();
+	if (read("rev-parse", "--verify", "HEAD").trim() !== base)
+		throw Error("Run the reviewer from trusted main");
+	const head = read("rev-parse", "--verify", "refs/detectra/review").trim();
 	if (
 		!/^[a-f0-9]{40}$/.test(base) ||
 		!/^[a-f0-9]{40}$/.test(head) ||
@@ -134,7 +135,7 @@ if (import.meta.main) {
 		if (result.decision !== "PASS") process.exitCode = 1;
 	} catch {
 		console.error(
-			"HOLD: use a clean, up-to-date review branch with a small text diff and authenticated Tirion.",
+			"HOLD: use a clean, up-to-date trusted main checkout with a small text diff and authenticated Tirion.",
 		);
 		process.exitCode = 1;
 	}

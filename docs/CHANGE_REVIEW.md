@@ -4,14 +4,17 @@ The nightly benchmark ends with a report. The [bounded repair experiment](REVIEW
 
 ## Before review
 
-Start a branch from current main. Commit the change, including tests, and inspect it for private data. Use a trusted Linux checkout with Node 22.18+, dependencies installed, an authenticated Tirion CLI and a current `origin/main`. The reviewer sends the entire committed text diff to Tirion. Run it only on public, authorized changes. Never run an unknown contributor’s code with personal credentials. Inspect proposed changes to the reviewer itself before use.
+Use a dedicated trusted Linux clone of main with Node 22.18+, dependencies from the trusted lockfile and an authenticated Tirion CLI. Fetch the pull request as Git data only. Never check out its branch, run its scripts or install its dependencies in the trusted clone. Inspect the diff for private data first. Tirion receives the full text diff. Replace 1 with the pull request number.
 
 ```bash
 git fetch origin main
-git diff --stat origin/main HEAD
-npm run check
+git merge --ff-only origin/main
+git fetch origin +refs/pull/1/head:refs/detectra/review
+git diff --no-ext-diff --no-textconv HEAD refs/detectra/review
 node src/change.ts
 ```
+
+Use the root of the trusted main checkout. To avoid stale data, verify the base and head again on GitHub before reporting any result. The initial rollout requires a separately inspected bootstrap copy of the reviewer because earlier main lacks this command. Changes to the reviewer after rollout are always reviewed by the version already on main.
 
 ## What is checked
 

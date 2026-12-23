@@ -93,7 +93,8 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		if (cmd === "status") return "";
 		if (cmd === "rev-parse") {
 			assert.equal(arg, "--verify");
-			if (ref === "HEAD") return head;
+			if (ref === "refs/detectra/review") return head;
+			if (ref === "HEAD") return base;
 			assert.equal(ref, "refs/remotes/origin/main");
 			return base;
 		}
@@ -101,6 +102,13 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		return patch;
 	};
 	assert.deepEqual(snapshot(read), view());
+	assert.throws(
+		() =>
+			snapshot((cmd, arg, ref) =>
+				ref === "HEAD" ? head : read(cmd, arg, ref),
+			),
+		/trusted main/,
+	);
 	assert.throws(
 		() =>
 			snapshot((cmd, arg, ref) =>
