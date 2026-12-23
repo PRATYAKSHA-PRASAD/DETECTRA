@@ -104,7 +104,22 @@ const dialog=document.querySelector('dialog'),v=document.querySelector('video');
 $('watch').onclick=()=>{dialog.showModal();v.play().catch(()=>{})};$('close').onclick=()=>dialog.close();dialog.onclose=()=>v.pause();
 
 const chapters=[[0,'Intro'],[22,'Tirion'],[31,'Agents'],[58,'Overnight'],[81,'Dashboard'],[103,'Restart'],[128,'Security'],[138,'Review']];
-for(let [t,label] of chapters){const b=document.createElement('button');b.textContent=label;b.onclick=()=>{const seek=()=>{v.currentTime=t;v.play().catch(()=>{})};if(v.readyState)seek();else{v.addEventListener('loadedmetadata',seek,{once:true});v.load()}};$('chapters').append(b)}
+const buffering=$('buffer');
+function progress(){
+ if(!dialog.open||v.paused||v.readyState>=3)return;
+ buffering.textContent='Loading video…'+(v.duration&&v.buffered.length?' '+Math.round(100*v.buffered.end(v.buffered.length-1)/v.duration)+'% buffered':'');
+}
+v.onwaiting=v.onprogress=v.onseeking=progress;
+v.onplaying=v.oncanplay=v.onpause=()=>buffering.textContent='';
+v.onerror=()=>buffering.textContent='Playback unavailable. Try the Open MP4 link below.';
+for(let [t,label] of chapters){
+ const b=document.createElement('button');b.textContent=label;
+ b.onclick=()=>{
+   buffering.textContent='Loading '+label+'…';
+   v.currentTime=t;
+   v.play().catch(()=>{if(dialog.open&&v.paused)buffering.textContent='Press play to continue.'});
+ };$('chapters').append(b)
+}
 v.ontimeupdate=()=>[...$('chapters').children].forEach((b,i)=>b.classList.toggle('on',v.currentTime>=chapters[i][0]&&v.currentTime<(chapters[i+1]?.[0]??Infinity)));
 
 
