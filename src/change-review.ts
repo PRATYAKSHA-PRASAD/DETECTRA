@@ -27,7 +27,20 @@ export async function reviewPatch(
 	}
 
 	// Git, not the model, generates the diff. Reject metadata-only changes.
-	if (!patch.startsWith("diff --git ") || !patch.includes("\n@@ ")) {
+	if (
+		!patch.startsWith("diff --git ") ||
+		patch
+			.split(/^diff --git /m)
+			.slice(1)
+			.some(
+				(file) =>
+					!file.includes("\n@@ ") ||
+					/^(?:index \S+|(?:new file|deleted file|old|new) mode) (?:160000|120000)$/m.test(
+						file,
+					) ||
+					/^[+]version https:\/\/git-lfs.github.com\/spec\/v1$/m.test(file),
+			)
+	) {
 		throw new Error("Expected a nonempty unified Git patch");
 	}
 	const sha256 = createHash("sha256").update(patch, "utf8").digest("hex");

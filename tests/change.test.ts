@@ -82,6 +82,7 @@ test("reject changes that cannot be fully reviewed", async () => {
 
 test("only a clean branch with current main as ancestor has a review snapshot", () => {
 	const read = (cmd: string, arg?: string, ref?: string) => {
+		if (arg === "--raw") return ":100644 100644 123abcd 123abce M\\tfile";
 		if (cmd === "status") return "";
 		if (cmd === "rev-parse") {
 			assert.equal(arg, "--verify");
@@ -93,6 +94,15 @@ test("only a clean branch with current main as ancestor has a review snapshot", 
 		return patch;
 	};
 	assert.deepEqual(snapshot(read), view());
+	assert.throws(
+		() =>
+			snapshot((cmd, arg, ref) =>
+				arg === "--raw"
+					? ":160000 160000 123abcd 123abce M\\tsubmodule"
+					: read(cmd, arg, ref),
+			),
+		/regular text files/,
+	);
 	assert.throws(() => snapshot(() => " M file"));
 	assert.throws(() =>
 		snapshot((cmd, arg, ref) =>
@@ -117,4 +127,15 @@ test("a later PASS cannot overwrite a HOLD, even with escaped field names", asyn
 		(await reviewPatch(patch, head, async () => clean)).decision,
 		"PASS",
 	);
+});
+
+test("mixed metadata, gitlinks, symlinks and LFS pointers never reach the model", async () => {
+	for (const extra of [
+		"diff --git a/x b/x\nold mode 100644\nnew mode 100755\n",
+		"diff --git a/x b/x\nnew file mode 160000\n@@ -0,0 +1 @@\n+Subproject commit a\n",
+		"diff --git a/x b/x\nindex a..b 120000\n@@ -1 +1 @@\n+target\n",
+		"+version https://git-lfs.github.com/spec/v1\n",
+	]) {
+		await assert.rejects(reviewPatch(patch + extra, head, async () => ""));
+	}
 });

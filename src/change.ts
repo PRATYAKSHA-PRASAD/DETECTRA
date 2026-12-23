@@ -27,6 +27,27 @@ export function snapshot(read = git) {
 		read("merge-base", base, head).trim() !== base
 	)
 		throw Error("Update from main before review");
+	// Refuse gitlinks and symlinks by Git mode, independently of display settings.
+	const modes = read(
+		"diff",
+		"--raw",
+		"--no-renames",
+		"--ignore-submodules=none",
+		base,
+		head,
+		"--",
+	);
+	if (
+		!modes.trim() ||
+		modes
+			.trimEnd()
+			.split("\n")
+			.some(
+				(line) =>
+					!/^:(?:000000|100644|100755) (?:000000|100644|100755) /.test(line),
+			)
+	)
+		throw Error("Only regular text files can be reviewed");
 	const patch = read(
 		"diff",
 		"--no-ext-diff",
@@ -34,6 +55,8 @@ export function snapshot(read = git) {
 		"--no-renames",
 		"--binary",
 		"--full-index",
+		"--no-color",
+		"--submodule=short",
 		"--ignore-submodules=none",
 		base,
 		head,
