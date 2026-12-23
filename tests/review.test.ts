@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { type TestContext, test } from "node:test";
 import { review } from "../src/review.ts";
 import { candidate, propose } from "../src/review-candidate.ts";
-import { sonarPassed } from "../src/review-gate.ts";
+import { latestAnalysis, sonarPassed } from "../src/review-gate.ts";
 
 const choices = {
 	cartons_faulty: "ceiling_division",
@@ -43,6 +43,7 @@ function workspace(t: TestContext) {
 		ask: async (_text: string): Promise<string> =>
 			assert.fail("unexpected Tirion"),
 		isolate: () => assert.fail("unexpected Docker"),
+		analysis: async () => assert.fail("unexpected network"),
 		git: () => assert.fail("unexpected Git"),
 	};
 }
@@ -54,23 +55,23 @@ test("only explicit proposal asks once, returns choices and never replaces a can
 	for (const args of [
 		["--propose=true"],
 		["--propose", "--verify"],
-		["--gate"],
+		["--gate", "unexpected.json"],
 		["--gate", "--propose"],
 	])
 		await assert.rejects(review(args, io));
 	assert.ok(!existsSync(file));
 	const ask = t.mock.fn(async (text: string) => {
-		for (const name of Object.keys(choices)) assert.ok(text.includes(name));
-		for (const triple of [
-			[12, 2, 1],
-			[500, 425, 350],
-			[5000, 5000, 4500],
-		]) {
-			const [input, observed, expected] = triple;
-			assert.ok(
-				text.includes(
-					`"input":${input},"observed":${observed},"expected":${expected}`,
-				),
+		const cases = JSON.parse(text.slice(text.indexOf("\n")));
+		for (const [name, input, observed, expected] of [
+			["cartons_faulty", 12, 2, 1],
+			["postage_faulty", 500, 425, 350],
+			["checkout_faulty", 5000, 5000, 4500],
+		] as const) {
+			const item = cases.find((row: { name: string }) => row.name === name);
+			assert.ok(item.contract && item.options.includes(choices[name]));
+			assert.deepEqual(
+				[item.input, item.observed, item.expected],
+				[input, observed, expected],
 			);
 		}
 		return JSON.stringify(choices);
@@ -122,8 +123,7 @@ test("Verifier uses disk bytes and nine independent checks; Gatekeeper binds the
 	const source = "# actual on-disk candidate, not a regenerated proposal\n";
 	mkdirSync(dirname(file), { recursive: true });
 	writeFileSync(file, source);
-	const path = join(io.root, "snapshot.json");
-	writeFileSync(path, JSON.stringify(snapshot));
+	let unavailable = false;
 	const calls: string[] = [];
 	let fail = false;
 	const isolate = (bytes: string, image: string) => {
@@ -167,8 +167,12 @@ test("Verifier uses disk bytes and nine independent checks; Gatekeeper binds the
 		"cat-file": source,
 	};
 	const gate = (changes: Partial<typeof gitAnswers> = {}) =>
-		review(["--gate", path], {
+		review(["--gate"], {
 			...io,
+			analysis: async () => {
+				if (unavailable) throw new Error("offline");
+				return { ...snapshot, revision: head };
+			},
 			isolate,
 			git: (command: string) =>
 				({ ...gitAnswers, ...changes })[command as keyof typeof gitAnswers],
@@ -186,7 +190,7 @@ test("Verifier uses disk bytes and nine independent checks; Gatekeeper binds the
 		assert.equal((await gate(changed)).gate?.decision, "HOLD");
 	fail = true;
 	assert.equal((await gate()).gate?.decision, "HOLD");
-	writeFileSync(path, "malformed");
+	unavailable = true;
 	await assert.rejects(gate());
 });
 
@@ -228,4 +232,25 @@ test("Sonar needs the newest matching analysis, OK gate and unambiguous new secu
 				head,
 			),
 		);
+});
+
+test("live lookup requests the gate for the returned analysis and refuses malformed IDs", async () => {
+	const calls: string[] = [];
+	const state = await latestAnalysis(async (url) => {
+		calls.push(url.href);
+		return calls.length === 1 ? snapshot.search : snapshot.gate;
+	});
+	assert.equal(calls.length, 2);
+	assert.equal(new URL(calls[0] ?? "").searchParams.get("branch"), "main");
+	assert.equal(
+		calls[1],
+		"https://sonarcloud.io/api/qualitygates/project_status?analysisId=analysis",
+	);
+	assert.ok(sonarPassed(state, head));
+	await assert.rejects(
+		latestAnalysis(async () => ({
+			analyses: [{ key: "bad&id", revision: head }],
+		})),
+	);
+	await assert.rejects(latestAnalysis(async () => ({ analyses: [] })));
 });

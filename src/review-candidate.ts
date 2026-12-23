@@ -58,7 +58,7 @@ ${JSON.stringify(cases.map(([name, { options, ...item }]) => ({ name, ...item, o
 
 export async function askTirion(text: string) {
 	const home = homedir();
-	const { stdout } = await promisify(execFile)(
+	const request = promisify(execFile)(
 		"tirion",
 		[
 			"--mode",
@@ -70,6 +70,7 @@ export async function askTirion(text: string) {
 			"--quiet",
 		],
 		{
+			cwd: new URL("../", import.meta.url),
 			shell: false,
 			timeout: 90000,
 			killSignal: "SIGKILL",
@@ -80,7 +81,9 @@ export async function askTirion(text: string) {
 			},
 		},
 	);
-	return stdout;
+	// Headless Tirion prepends piped stdin to --prompt and waits for EOF.
+	request.child.stdin?.end();
+	return (await request).stdout;
 }
 
 export async function propose(root: string, ask: typeof askTirion) {

@@ -2,19 +2,58 @@ import { execFileSync } from "node:child_process";
 import { candidate } from "./review-candidate.ts";
 
 const project = "PRATYAKSHA-PRASAD_DETECTRA";
-export const snapshotHelp = `Supply a trusted local JSON snapshot (outside the checkout). Minimum shape:
-{
-  "project": "${project}", "branch": "main",
-  "search": {"paging":{"pageIndex":1},"analyses":[{"key":"<id>","revision":"<full HEAD>"}]},
-  "analysisId": "<id>",
-  "gate": {"projectStatus":{"status":"OK","conditions":[
-    {"metricKey":"new_security_rating","status":"OK","actualValue":"1"}
-  ]}}
+export const snapshotHelp =
+	"Gatekeeper queries the public SonarCloud analysis on main. A stale or missing result blocks review.";
+
+async function publicData(url: URL) {
+	const response = await fetch(url, {
+		redirect: "error",
+		credentials: "omit",
+		signal: AbortSignal.timeout(15000),
+	});
+	if (!response.ok) throw new Error("Public analysis unavailable");
+	return response.json();
 }
-search: public api/project_analyses/search response for project and branch, first page, newest first.
-gate: public api/qualitygates/project_status response requested with analysisId = search.analyses[0].key.
-Keep both responses intact. Project, branch and analysisId record request parameters.
-Rating A is 1. Missing conditions block review. Offline snapshots cannot prove authenticity or freshness.`;
+
+export async function latestAnalysis(
+	read: (url: URL) => Promise<unknown> = publicData,
+) {
+	const url = new URL("https://sonarcloud.io/api/project_analyses/search");
+	url.search = new URLSearchParams({
+		project,
+		branch: "main",
+		ps: "1",
+	}).toString();
+	const search = await read(url);
+	if (
+		!record(search) ||
+		!Array.isArray(search.analyses) ||
+		!record(search.analyses[0])
+	)
+		throw new Error("No analysis");
+	const latest = search.analyses[0];
+	const analysisId = latest.key;
+	if (
+		typeof analysisId !== "string" ||
+		!/^[A-Za-z0-9_-]{1,100}$/.test(analysisId) ||
+		typeof latest.revision !== "string" ||
+		!/^[a-f0-9]{40}$/.test(latest.revision)
+	)
+		throw new Error("Invalid analysis");
+	const status = new URL(
+		"https://sonarcloud.io/api/qualitygates/project_status",
+	);
+	status.searchParams.set("analysisId", analysisId);
+	const gate = await read(status);
+	return {
+		project,
+		branch: "main",
+		search,
+		analysisId,
+		gate,
+		revision: latest.revision,
+	};
+}
 
 function record(value: unknown): value is Record<string, unknown> {
 	return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -48,9 +87,10 @@ export function sonarPassed(snapshot: unknown, head: string) {
 	const { status, conditions, ignoredConditions } = gate.projectStatus;
 	if (
 		status !== "OK" ||
-		ignoredConditions === true ||
+		(ignoredConditions !== undefined && ignoredConditions !== false) ||
 		!Array.isArray(conditions) ||
-		!conditions.every(record)
+		!conditions.every(record) ||
+		conditions.some((row) => row.status !== "OK")
 	)
 		return false;
 	const ratings = conditions.filter(
@@ -59,8 +99,7 @@ export function sonarPassed(snapshot: unknown, head: string) {
 	const rating = ratings[0];
 	return (
 		ratings.length === 1 &&
-		rating?.status === "OK" &&
-		typeof rating.actualValue === "string" &&
+		typeof rating?.actualValue === "string" &&
 		/^1(?:\.0+)?$/.test(rating.actualValue)
 	);
 }

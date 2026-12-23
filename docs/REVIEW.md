@@ -23,26 +23,10 @@ The verified checkout values were 4,999 → 4,999, 5,000 → 4,500 and 5,001 →
 
 ## Fetch a fresh decision
 
-Use a clean checkout on main. This example reads public SonarCloud data with Python 3, requires no token and stores the response in a private temporary directory. Review the origin and freshness of any snapshot you supply. Offline JSON cannot authenticate itself.
+Run on a clean main checkout. Gatekeeper reads the newest public SonarCloud analysis for this project, requests the gate by its analysis ID and compares the revision to Git. No token or snapshot file is needed. This command sends only the project, branch and analysis identifier to SonarCloud. It never submits code or starts an analysis.
 
 ```bash
-set -e
-snapshot_dir=$(mktemp -d)
-python3 - "$snapshot_dir" <<'PY'
-import json, pathlib, sys, urllib.parse, urllib.request
-project = "PRATYAKSHA-PRASAD_DETECTRA"
-def read(route, **params):
-    url = "https://sonarcloud.io/api/" + route + "?" + urllib.parse.urlencode(params)
-    with urllib.request.urlopen(url, timeout=20) as r:
-        return json.load(r)
-search = read("project_analyses/search", project=project, branch="main", ps=1)
-key = search["analyses"][0]["key"]
-gate = read("qualitygates/project_status", analysisId=key)
-snapshot = dict(project=project, branch="main", search=search, analysisId=key, gate=gate)
-with (pathlib.Path(sys.argv[1]) / "sonar.json").open("x") as f:
-    json.dump(snapshot, f)
-PY
-node src/review.ts --gate "$snapshot_dir/sonar.json"
+node --network-family-autoselection-attempt-timeout=3000 src/review.ts --gate
 ```
 
 A nonzero status means hold or unavailable. HUMAN_REVIEW only invites a human decision. The gate is advisory and does not enforce GitHub branch protection.

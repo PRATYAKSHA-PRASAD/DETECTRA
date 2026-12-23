@@ -103,7 +103,7 @@ The recovery test kills a real child process with `SIGKILL` while its offline pl
 
 ## SonarQube Cloud and development
 
-**AI tools disclosure:** Tirion is the primary implementation agent. ChatGPT assists with ideation, architecture, technical guidance and troubleshooting. Omega orchestrates the agents. Claude reviewed the design. Codex helped with recovery, validation, evidence preparation and documentation.
+**AI tools disclosure:** Tirion is the primary implementation agent. ChatGPT assists with ideation, architecture, technical guidance and troubleshooting. Omega orchestrates the agents. Claude reviewed the design. Codex helped with recovery, validation, evidence preparation, documentation and the public SonarCloud lookup.
 
 [SonarScanner CLI](https://docs.sonarsource.com/sonarqube-cloud/analyzing-source-code/scanners/sonarscanner-cli) reads `sonar-project.properties` and `lcov.info`. From an authorized checkout, provide `SONAR_TOKEN` through a secret store, run `npm run coverage`, then `sonar-scanner` **only when authorized to upload analysis**. The scanner waits for the existing quality gate. Configuration is not a passing gate. Do not alter the event gate or commit tokens.
 

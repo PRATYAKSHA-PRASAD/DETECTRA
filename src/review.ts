@@ -13,13 +13,14 @@ import {
 import {
 	cleanHead,
 	gitReader,
+	latestAnalysis,
 	snapshotHelp,
 	sonarPassed,
 } from "./review-gate.ts";
 
 const usage = `node src/review.ts --propose             Ask Tirion once; create ${candidate} exclusively.
 node src/review.ts --verify              Check the on-disk candidate in Docker.
-node src/review.ts --gate SNAPSHOT.json  Reverify and assess committed main for human review only.
+node src/review.ts --gate                Reverify and assess committed main for human review only.
 
 ${snapshotHelp}`;
 
@@ -75,10 +76,11 @@ const local = {
 	ask: askTirion,
 	isolate: dockerExecutor,
 	git: gitReader(root),
+	analysis: () => latestAnalysis(),
 };
 
 export async function review(args: string[], io = local) {
-	const [mode, snapshot] = args;
+	const [mode] = args;
 	if (!args.length || (mode === "--help" && args.length === 1))
 		return { usage };
 	if (mode === "--propose" && args.length === 1) {
@@ -87,11 +89,7 @@ export async function review(args: string[], io = local) {
 		);
 		return { proposal };
 	}
-	const gating =
-		mode === "--gate" &&
-		args.length === 2 &&
-		snapshot &&
-		!snapshot.startsWith("-");
+	const gating = mode === "--gate" && args.length === 1;
 	if (!gating && !(mode === "--verify" && args.length === 1))
 		throw new Error("Invalid arguments");
 
@@ -103,15 +101,22 @@ export async function review(args: string[], io = local) {
 	);
 	if (!gating) return { verification };
 
-	const gate = await step("gatekeeper", "assess_human_review", () => {
-		const data: unknown = JSON.parse(readRegular(snapshot, 1024 * 1024));
+	const gate = await step("gatekeeper", "assess_human_review", async () => {
+		const data = await io.analysis();
 		const head = cleanHead(io.git, source);
 		const clean =
 			head !== null && head === before && readCandidate() === source;
 		const sonar = head !== null && sonarPassed(data, head);
 		const decision =
 			clean && verification.passed && sonar ? "HUMAN_REVIEW" : "HOLD";
-		return { head, clean, sonar, decision };
+		return {
+			head,
+			clean,
+			sonar,
+			decision,
+			analysisId: data.analysisId,
+			analyzedRevision: data.revision,
+		};
 	});
 	return { verification, gate };
 }
@@ -127,7 +132,7 @@ if (import.meta.main) {
 			process.exitCode = 1;
 	} catch {
 		console.error(
-			"HOLD: review unavailable. Check arguments, candidate, Git, snapshot and required tools. See --help.",
+			"HOLD: review unavailable. Check arguments, candidate, Git, SonarCloud connectivity and required tools. See --help.",
 		);
 		process.exitCode = 1;
 	}
