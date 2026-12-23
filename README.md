@@ -70,7 +70,7 @@ Git credits **Pratyaksha Prasad** as author of all three fix commits. Tirion was
 
 ## Quick start
 
-From the project root on Linux/WSL, use Node 22.18+ (tested on 22.24.0), npm and a trusted system Python 3.8–3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
+From the project root on Linux/WSL, use Node 22.24.0, npm and a trusted system Python 3.8–3.12 (3.8.10 tested for discovery; 3.12 for Docker). No Python packages, credentials, Docker or global npm installs are needed for offline use.
 
 ```bash
 npm ci --ignore-scripts

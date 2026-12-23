@@ -4,7 +4,7 @@ The nightly benchmark ends with a report. The [bounded repair experiment](REVIEW
 
 ## Before review
 
-Use a dedicated trusted Linux clone of main with Node 22.18+, dependencies from the trusted lockfile and an authenticated Tirion CLI. Fetch the pull request as Git data only. Never check out its branch, run its scripts or install its dependencies in the trusted clone. Inspect the diff for private data first. Tirion receives the full text diff. Replace 1 with the pull request number.
+Use a dedicated trusted Linux clone of main with Node 22.24.0, dependencies from the trusted lockfile and an authenticated Tirion CLI. Fetch the pull request as Git data only. Never check out its branch, run its scripts or install its dependencies in the trusted clone. Inspect the diff for private data first. Tirion receives the full text diff. Replace 1 with the pull request number.
 
 ```bash
 git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
@@ -29,7 +29,7 @@ Only after confirming the entire diff is public and safe to transmit, run `node 
 
 ### Required publication sequence
 
-The reviewer is local. A trusted maintainer publishes statuses from a separate authenticated shell. This is a maintainer attestation, not an independently signed statement by Tirion. Repository writers with status permission and administrators who can edit branch rules are trusted. Never give the model credentials or run candidate code in this shell.
+Use exactly Node 22.24.0 for this command. An empty output is a HOLD even if the process exits successfully. Never infer PASS from exit status. The reviewer is local. A trusted maintainer publishes statuses from a separate authenticated shell. This is a maintainer attestation, not an independently signed statement by Tirion. Repository writers with status permission and administrators who can edit branch rules are trusted. Never give the model credentials or run candidate code in this shell.
 
 - Use a single publisher. Serialize reviews for the same commit. First read the open PR's base and head directly from GitHub. Before **every** run, including retries on the same head, post `pending` under `detectra/omega-tirion` for that full head SHA. Confirm the latest status is pending before starting. This replaces any earlier success. If publishing fails, stop and do not merge.
 - Run the preview and review above. On any HOLD, exception, interrupted run, mismatch, timeout or invalid reply, publish `failure` in the same context on the original head. If publication fails, keep pending and retry the failure update before proceeding. A previous PASS must never stand for a rejected revision.
